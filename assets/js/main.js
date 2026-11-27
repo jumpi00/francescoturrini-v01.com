@@ -27,6 +27,28 @@
   };
   const L = (obj) => (obj ? obj[lang] ?? obj.it : "");
 
+  /* ---------- Link: onda di colore che attraversa le lettere al passaggio ---------- */
+  const waveLinks = () => {
+    const targets = new Set();
+    const textOnly = (el) => [...el.childNodes].every((n) => n.nodeType === 3) && el.textContent.trim();
+    $$("main a, footer a, .head__cta, .nav a").forEach((a) => {
+      if (textOnly(a)) targets.add(a);
+      else $$(":scope > span", a).forEach((sp) => { if (textOnly(sp)) targets.add(sp); });
+    });
+    targets.forEach((el) => {
+      const txt = el.textContent;
+      const link = el.closest("a");
+      link.classList.add("wave");
+      el.textContent = "";
+      [...txt].forEach((c, i) => {
+        const s = document.createElement("span");
+        s.className = "ch";
+        s.style.setProperty("--i", i);
+        s.textContent = c;
+        el.appendChild(s);
+      });
+    });
+  };
   const applyLang = () => {
     document.documentElement.lang = lang;
     $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
@@ -52,6 +74,7 @@
     if (document.body.dataset.page === "project") { renderProject(); }
     document.title = document.body.dataset.page === "project" && current ? `${L(current.title)} — ${SITE.name}` : t("meta.title");
     splitAll();
+    waveLinks();
     requestAnimationFrame(() => { measureWorks(); onScroll(); });
   };
   $$(".lang button").forEach((b) =>
@@ -86,7 +109,8 @@
       const outer = document.createElement("span");
       outer.className = "ln";
       const inner = document.createElement("span");
-      inner.textContent = ln.join("");
+      if (el.classList.contains("scrub")) ln.forEach((w) => { const ws = document.createElement("span"); ws.className = "w"; ws.textContent = w; inner.appendChild(ws); });
+      else inner.textContent = ln.join("");
       inner.style.transitionDelay = `${i * 90 + (+el.dataset.delay || 0)}ms`;
       outer.appendChild(inner);
       el.appendChild(outer);
@@ -222,7 +246,7 @@
   };
 
   /* ---------- Scroll: header, parallasse, orizzontale ---------- */
-  const head = $(".head"), coverImg = $(".cover__img"), coverText = $(".statement__big"), bandImg = $(".band img");
+  const head = $(".head"), coverImg = $(".cover__img"), coverText = $(".statement__big"), scrubEl = $(".statement__text.scrub"), bandImg = $(".band img");
   let lastY = scrollY;
   const onScroll = () => {
     const y = scrollY;
@@ -233,6 +257,16 @@
       const k = Math.min(1, Math.max(0, 1 - r.top / (innerHeight * .6))); // 0 = foto ancora lontana, 1 = foto che copre il testo
       if (!reduced) coverImg.style.transform = `scale(${1.08 - k * .08})`;
       if (coverText) coverText.style.opacity = String(1 - k * .85);
+    }
+    // testo che si "accende" parola per parola mentre scorri (stile PDA)
+    if (scrubEl) {
+      const ws = scrubEl.querySelectorAll(".w");
+      if (ws.length) {
+        const r = scrubEl.getBoundingClientRect();
+        const p = reduced ? 1 : Math.min(1, Math.max(0, (innerHeight * .92 - r.top) / (innerHeight * .92 - innerHeight * .08 + r.height * .35)));
+        const n = ws.length, x = p * (n + 4);
+        ws.forEach((w, i) => { w.style.opacity = String(.16 + .84 * Math.min(1, Math.max(0, (x - i) / 4))); });
+      }
     }
     if (!reduced && bandImg) {
       const r = bandImg.parentElement.getBoundingClientRect();
@@ -403,6 +437,37 @@
     const strip = $(".p-gallery__strip");
     strip.scrollBy({ left: (b.dataset.dir === "next" ? 1 : -1) * strip.clientWidth * .7, behavior: reduced ? "auto" : "smooth" });
   }));
+
+  /* ---------- Aggancio morbido su contatti + footer ----------
+     Solo quando smetti di scorrere e la sezione e gia quasi tutta in vista:
+     scorrimento lento con easing, che si interrompe se riprendi a scorrere. */
+  const finale = $(".finale");
+  if (finale && !reduced) {
+    let idle, anim = 0, busy = false;
+    const ease = (x) => 1 - Math.pow(1 - x, 3);
+    const stop = () => { if (anim) cancelAnimationFrame(anim); anim = 0; busy = false; };
+    ["wheel", "touchstart", "keydown", "pointerdown"].forEach((ev) => addEventListener(ev, stop, { passive: true }));
+    const glide = (to) => {
+      const from = scrollY, d = to - from, dur = Math.min(1100, 500 + Math.abs(d) * 1.4), t0 = performance.now();
+      busy = true; document.documentElement.style.scrollBehavior = "auto";
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / dur);
+        scrollTo(0, from + d * ease(k));
+        if (k < 1 && busy) anim = requestAnimationFrame(step);
+        else { busy = false; anim = 0; document.documentElement.style.scrollBehavior = ""; }
+      };
+      anim = requestAnimationFrame(step);
+    };
+    addEventListener("scroll", () => {
+      if (busy) return;
+      clearTimeout(idle);
+      idle = setTimeout(() => {
+        const top = finale.getBoundingClientRect().top;
+        // aggancia solo se mancano meno del 30% di schermo (in su o in giu)
+        if (Math.abs(top) > 2 && Math.abs(top) < innerHeight * .3) glide(scrollY + top);
+      }, 180);
+    }, { passive: true });
+  }
 
   /* ---------- Avvio ---------- */
   const arrow = '<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
