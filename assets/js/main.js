@@ -263,9 +263,15 @@
       const ws = scrubEl.querySelectorAll(".w");
       if (ws.length) {
         const r = scrubEl.getBoundingClientRect();
-        const p = reduced ? 1 : Math.min(1, Math.max(0, (innerHeight * .92 - r.top) / (innerHeight * .92 - innerHeight * .08 + r.height * .35)));
-        const n = ws.length, x = p * (n + 4);
-        ws.forEach((w, i) => { w.style.opacity = String(.16 + .84 * Math.min(1, Math.max(0, (x - i) / 4))); });
+        // parte quando il testo entra dal basso e finisce PRIMA che il blocco si fermi in alto:
+        // quando il testo è fermo è già tutto acceso
+        const from = innerHeight * .9, to = innerHeight * .32;
+        const p = reduced ? 1 : Math.min(1, Math.max(0, (from - r.top) / (from - to)));
+        const win = 7, n = ws.length, x = p * (n + win);
+        ws.forEach((w, i) => {
+          const k = Math.min(1, Math.max(0, (x - i) / win));
+          w.style.opacity = String(.14 + .86 * k * k * (3 - 2 * k)); // smoothstep: sfumatura morbida
+        });
       }
     }
     if (!reduced && bandImg) {
