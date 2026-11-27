@@ -38,8 +38,10 @@
       renderWorks();
       const tag = $(".hero__tag span");
       if (tag) tag.textContent = `${L(PROJECTS[0].title)} · ${PROJECTS[0].year}`;
-      const heroImg = $(".hero__media img");
-      if (heroImg) heroImg.alt = t("img.alt", { title: L(PROJECTS[0].title), place: L(PROJECTS[0].place) });
+      const coverImgAlt = $(".cover__img");
+      if (coverImgAlt) coverImgAlt.alt = t("img.alt", { title: L(PROJECTS[0].title), place: L(PROJECTS[0].place) });
+      const st = $("[data-stage]");
+      if (st && st.classList.contains("is-done")) $(".stage__count", st).innerHTML = `${t("draw.done")} <b class="found">4</b>/4`;
     }
     if (document.body.dataset.page === "project") { renderProject(); }
     document.title = document.body.dataset.page === "project" && current ? `${L(current.title)} — ${SITE.name}` : t("meta.title");
@@ -146,23 +148,17 @@
   }, { rootMargin: "-45% 0px -50% 0px" });
   sections.forEach((s) => navIO.observe(s));
 
-  /* ---------- Puntatore con coordinate (stile Heron) ---------- */
+  /* ---------- Puntatore: croce + coordinate, segue il mouse senza ritardo ---------- */
   const pointer = $(".pointer");
   if (pointer && finePointer && !reduced) {
-    const px = $(".pointer__x", pointer), py = $(".pointer__y", pointer), box = $(".pointer__box", pointer), coord = $(".pointer__coord", pointer);
-    let mx = innerWidth / 2, my = innerHeight / 2, bx = mx, by = my;
-    addEventListener("pointermove", (e) => { mx = e.clientX; my = e.clientY; pointer.classList.add("is-on"); }, { passive: true });
-    document.addEventListener("pointerleave", () => pointer.classList.remove("is-on"));
-    const loop = () => {
-      bx += (mx - bx) * .22; by += (my - by) * .22;
-      px.style.transform = `translateY(${my}px)`;
-      py.style.transform = `translateX(${mx}px)`;
-      box.style.transform = `translate(${bx}px, ${by}px)`;
-      coord.style.left = `${mx}px`; coord.style.top = `${my}px`;
-      coord.textContent = `[${Math.round(mx)}, ${Math.round(my + scrollY)}]`;
-      requestAnimationFrame(loop);
-    };
-    loop();
+    const coord = $(".pointer__coord", pointer);
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      pointer.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      coord.textContent = `X:${Math.round(e.clientX)}PX\nY:${Math.round(e.clientY + scrollY)}PX`;
+      pointer.classList.add("is-on");
+    }, { passive: true });
+    document.documentElement.addEventListener("mouseleave", () => pointer.classList.remove("is-on"));
     document.addEventListener("pointerover", (e) => {
       pointer.classList.toggle("is-hover", !!e.target.closest("a, button, .card"));
     });
@@ -220,13 +216,18 @@
   };
 
   /* ---------- Scroll: header, parallasse, orizzontale ---------- */
-  const head = $(".head"), heroImg = $(".hero__media img"), bandImg = $(".band img");
+  const head = $(".head"), coverImg = $(".cover__img"), coverText = $(".cover .statement > .grid"), bandImg = $(".band img");
   let lastY = scrollY;
   const onScroll = () => {
     const y = scrollY;
     if (head) head.classList.toggle("is-hidden", y > lastY && y > 400 && !nav?.classList.contains("is-open"));
     lastY = y;
-    if (!reduced && heroImg) heroImg.style.transform = `translateY(${Math.min(y, innerHeight) * .12}px)`;
+    if (coverImg) {
+      const r = coverImg.parentElement.getBoundingClientRect();
+      const k = Math.min(1, Math.max(0, 1 - r.top / innerHeight)); // 0 = foto sotto lo schermo, 1 = a schermo pieno
+      if (!reduced) coverImg.style.transform = `scale(${1.08 - k * .08})`;
+      if (coverText) coverText.style.opacity = String(1 - k * .85);
+    }
     if (!reduced && bandImg) {
       const r = bandImg.parentElement.getBoundingClientRect();
       if (r.bottom > 0 && r.top < innerHeight) bandImg.style.transform = `translateY(${(r.top / innerHeight) * -60}px)`;
@@ -241,46 +242,94 @@
   };
   addEventListener("scroll", () => requestAnimationFrame(onScroll), { passive: true });
 
-  /* ---------- Intro: la pianta si disegna (stile Heron) ---------- */
-  const runIntro = () => new Promise((resolve) => {
-    const intro = $(".intro");
-    if (!intro) return resolve();
-    const seen = store.sget("ft-intro");
-    if (reduced || seen) { intro.classList.add("is-gone"); return resolve(); }
-    document.body.classList.add("is-locked");
-    const paths = $$(".wall, .thin, .dim", intro);
-    paths.forEach((p, i) => {
-      const len = p.getTotalLength ? p.getTotalLength() : 400;
-      p.style.strokeDasharray = len;
-      p.style.strokeDashoffset = len;
-      p.style.transition = `stroke-dashoffset ${p.classList.contains("wall") ? 1.1 : .8}s cubic-bezier(.65,0,.35,1) ${i * 0.07}s`;
-    });
-    $$(".mark, text", intro).forEach((m, i) => { m.style.opacity = 0; m.style.transition = `opacity .4s ${1.6 + i * .08}s`; });
-    const count = $(".intro__count", intro);
-    const t0 = performance.now(), dur = 2300;
+  /* ---------- Hero: la casa si disegna durante il caricamento (stile Heron) ---------- */
+  const stage = $("[data-stage]");
+  const runDrawing = () => new Promise((resolve) => {
+    const seen = store.sget("ft-drawn");
+    if (!stage || reduced) {
+      document.body.classList.toggle("is-loading", false);
+      if (stage) stage.classList.toggle("is-drawing", false);
+      return resolve();
+    }
+    if (seen) document.body.classList.toggle("is-loading", false);
+    const paths = $$(".draw__lines path", stage);
+    const total = seen ? 1300 : 2600;             // al secondo giro più veloce
+    const step = (total - 1100) / paths.length;
+    // ordine: prima terreno e muri, poi dettagli, alberi e quote
+    const rank = (p) => p.classList.contains("base") ? 0 : p.classList.contains("ln") ? 1 : p.classList.contains("fine") ? 2 : p.classList.contains("tree") ? 3 : 4;
+    paths.map((p, i) => [p, rank(p), i]).sort((x, y) => x[1] - y[1] || x[2] - y[2])
+      .forEach(([p], k) => { p.style.transitionDelay = `${Math.round(k * step)}ms`; });
+    const pct = $(".stage__pct", stage), t0 = performance.now();
     const tick = (now) => {
-      const p = Math.min(1, (now - t0) / dur);
-      count.textContent = String(Math.round(p * 100)).padStart(3, "0");
-      if (p < 1) requestAnimationFrame(tick);
+      const k = Math.min(1, (now - t0) / total);
+      pct.textContent = String(Math.round(k * 100)).padStart(3, "0");
+      if (k < 1) requestAnimationFrame(tick);
     };
-    requestAnimationFrame(() => {
-      paths.forEach((p) => (p.style.strokeDashoffset = 0));
-      $$(".mark, text", intro).forEach((m) => (m.style.opacity = ""));
-      requestAnimationFrame(tick);
-    });
-    let done = false;
-    const finish = () => {
-      if (done) return; done = true;
-      store.sset("ft-intro", "1");
-      intro.classList.add("is-out");
-      document.body.classList.remove("is-locked");
-      setTimeout(() => intro.classList.add("is-gone"), 1150);
+    requestAnimationFrame(() => requestAnimationFrame(() => { stage.classList.remove("is-drawing"); requestAnimationFrame(tick); }));
+    setTimeout(() => {
+      store.sset("ft-drawn", "1");
+      document.body.classList.remove("is-loading");
+      paths.forEach((p) => (p.style.transitionDelay = ""));
       resolve();
-    };
-    setTimeout(finish, dur + 500);
-    $(".intro__skip", intro)?.addEventListener("click", finish);
-    addEventListener("keydown", (e) => { if (e.key === "Escape" || e.key === "Enter") finish(); }, { once: true });
+    }, total + 100);
   });
+
+  /* Gioco: trascina per selezionare un'area e trovare i dettagli */
+  if (stage) {
+    const art = $(".stage__art", stage), sel = $(".select", stage), found = new Set();
+    const spots = $$(".spot", stage);
+    const openNote = (n, on = true) => {
+      const note = $(`.note[data-note="${n}"]`, stage), spot = $(`.spot[data-spot="${n}"]`, stage);
+      // su schermi piccoli una nota alla volta
+      if (on && matchMedia("(max-width: 768px)").matches) {
+        $$(".note.is-open", stage).forEach((o) => { if (o !== note) { o.classList.toggle("is-open", false); $(`.spot[data-spot="${o.dataset.note}"]`, stage).setAttribute("aria-expanded", "false"); } });
+      }
+      note.classList.toggle("is-open", on);
+      spot.setAttribute("aria-expanded", String(on));
+      if (on && !found.has(n)) {
+        found.add(n); spot.classList.add("is-found");
+        $(".found", stage).textContent = found.size;
+        if (found.size === spots.length) {
+          stage.classList.add("is-done");
+          $(".stage__count", stage).innerHTML = `${t("draw.done")} <b class="found">${found.size}</b>/${spots.length}`;
+        }
+      }
+    };
+    spots.forEach((sp) => sp.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const n = sp.dataset.spot;
+      openNote(n, !$(`.note[data-note="${n}"]`, stage).classList.contains("is-open"));
+    }));
+    $$(".note__x", stage).forEach((x) => x.addEventListener("click", (e) => { e.stopPropagation(); openNote(x.parentElement.dataset.note, false); }));
+
+    let start0 = null;
+    art.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest(".spot, .note")) return;
+      const r = art.getBoundingClientRect();
+      start0 = { x: e.clientX - r.left, y: e.clientY - r.top };
+      art.setPointerCapture(e.pointerId);
+      stage.classList.add("is-dragging");
+    });
+    art.addEventListener("pointermove", (e) => {
+      if (!start0) return;
+      const r = art.getBoundingClientRect();
+      const x = Math.max(0, Math.min(r.width, e.clientX - r.left)), y = Math.max(0, Math.min(r.height, e.clientY - r.top));
+      Object.assign(sel.style, { left: `${Math.min(x, start0.x)}px`, top: `${Math.min(y, start0.y)}px`, width: `${Math.abs(x - start0.x)}px`, height: `${Math.abs(y - start0.y)}px` });
+      sel.classList.add("is-on");
+      const sr = sel.getBoundingClientRect();
+      spots.forEach((sp) => {
+        const bb = sp.getBoundingClientRect(), cx = bb.left + bb.width / 2, cy = bb.top + bb.height / 2;
+        if (cx > sr.left && cx < sr.right && cy > sr.top && cy < sr.bottom) openNote(sp.dataset.spot, true);
+      });
+    });
+    const end = () => {
+      if (!start0) return;
+      start0 = null; stage.classList.remove("is-dragging");
+      setTimeout(() => sel.classList.remove("is-on"), 450);
+    };
+    art.addEventListener("pointerup", end);
+    art.addEventListener("pointercancel", end);
+  }
 
   /* ---------- Pagina progetto ---------- */
   let current = null;
@@ -327,9 +376,8 @@
     applyLang();
     await (document.fonts ? document.fonts.ready : Promise.resolve());
     splitAll(); measureWorks(); onScroll();
-    await runIntro();
+    await runDrawing();
     setTimeout(() => {
-      $(".hero__media")?.classList.add("is-in");
       $(".p-hero")?.classList.add("is-in");
       // ciò che è già visibile al caricamento si rivela subito
       $$(".split, .fade, [data-reveal]").forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add("is-in"); });
