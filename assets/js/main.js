@@ -30,6 +30,7 @@
   const applyLang = () => {
     document.documentElement.lang = lang;
     $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    fillSite();
     $$("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
     $$("[data-i18n-alt]").forEach((el) => el.setAttribute("alt", t(el.dataset.i18nAlt)));
     $$(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
@@ -289,13 +290,14 @@
     current = PROJECTS[i];
     const p = current, next = PROJECTS[(i + 1) % PROJECTS.length];
     const alt = t("img.alt", { title: L(p.title), place: L(p.place) });
+    if (!$(".p-hero img").dataset.ready) $(".p-hero img").setAttribute("fetchpriority", "high");
     $(".p-hero img").src = p.cover; $(".p-hero img").alt = alt;
     $(".p-hero .label").textContent = `N°${String(i + 1).padStart(2, "0")} · ${L(CATEGORIES[p.cat])}`;
     const title = $(".p-hero__title"); title.dataset.src = L(p.title); title.textContent = L(p.title);
     $(".p-hero__tag").textContent = L(p.tagline);
     $(".p-data__list").innerHTML = [
-      ["project.place", L(p.place)], ["project.year", p.year], ["project.area", p.area],
-      ["project.type", L(CATEGORIES[p.cat])], ["project.status", L(p.status)], ["project.client", L(p.client)],
+      ["project.place", L(p.place)], ["project.year", p.year], ["project.status", L(p.status)],
+      ["project.client", L(p.client)], ["project.studio", `<a href="${SITE.studioUrl}" target="_blank" rel="noopener">${SITE.studio} ↗</a>`], ["project.photo", p.photo],
     ].map(([k, v]) => `<div><dt class="label">${t(k)}</dt><dd>${v}</dd></div>`).join("");
     const lead = $(".p-text__lead"); lead.dataset.src = L(p.text)[0]; lead.textContent = L(p.text)[0];
     $(".p-text__cols").innerHTML = L(p.text).slice(1).map((x) => `<p>${x}</p>`).join("") || "";
@@ -312,11 +314,12 @@
 
   /* ---------- Avvio ---------- */
   const arrow = '<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
-  $$("[data-site]").forEach((el) => {
+  const fillSite = () => $$("[data-site]").forEach((el) => {
     const k = el.dataset.site;
     if (k === "email") { el.textContent = SITE.email; el.href = `mailto:${SITE.email}`; }
     else if (k === "phone") { el.textContent = SITE.phone; el.href = `tel:${SITE.phone.replace(/\s/g, "")}`; }
-    else el.textContent = SITE[k];
+    else if (k === "studio" && el.tagName === "A") { el.textContent = SITE.studio; el.href = SITE.studioUrl; }
+    else el.textContent = typeof SITE[k] === "object" ? L(SITE[k]) : SITE[k];
   });
   $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
 

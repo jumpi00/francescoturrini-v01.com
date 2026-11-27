@@ -1,7 +1,7 @@
 # Francesco Turrini — concept
 
 Proposta di sito (landing + pagina progetto) per l'architetto Francesco Turrini.
-Concept non ufficiale: testi inventati e immagini segnaposto.
+Concept non ufficiale. Progetti e foto: weberbrunner architekten (weberbrunner.ch) e rispettivi fotografi; testi riassunti per il concept.
 
 - `index.html` — homepage one-page (Progetti, Profilo, Metodo, Contatti)
 - `progetto.html?p=<slug>` — pagina interna del progetto

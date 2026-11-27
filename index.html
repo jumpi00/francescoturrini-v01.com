@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <link rel="stylesheet" href="assets/css/style.css?v=8">
 </head>
 <body data-page="home" data-tone="light">
   <a class="skip" href="#main" data-i18n="skip">Vai al contenuto</a>
@@ -88,13 +88,13 @@
         <p class="hero__line fade" data-i18n="hero.line"></p>
         <dl class="hero__facts fade">
           <div><dt class="label" data-i18n="hero.based">Base</dt><dd data-site="city">Milano</dd></div>
-          <div><dt class="label" data-i18n="hero.now">Oggi</dt><dd data-site="studio"></dd></div>
+          <div><dt class="label" data-i18n="hero.now">Oggi</dt><dd><a data-site="studio" href="https://weberbrunner.ch/" target="_blank" rel="noopener"></a></dd></div>
           <div><dt class="label">—</dt><dd data-i18n="hero.discipline"></dd></div>
         </dl>
       </div>
       <figure class="hero__media" style="margin-inline:0;margin-bottom:0">
-        <img src="assets/img/ph-07.svg" alt="" fetchpriority="high">
-        <a class="hero__tag" href="progetto.html?p=casa-sul-lago"><b>N°01</b> <span>Casa sul lago · 2025</span></a>
+        <img src="assets/img/projects/wohnhaus-h-01.webp" alt="" fetchpriority="high">
+        <a class="hero__tag" href="progetto.html?p=wohnhaus-h"><b>N°01</b> <span>Wohnhaus H · 2024</span></a>
         <span class="hero__scroll"><span data-i18n="hero.scroll">Scorri</span><i></i></span>
       </figure>
     </section>
@@ -111,10 +111,10 @@
     <!-- NUMERI -->
     <section class="stats wrap" data-tone="light" aria-label="Numeri">
       <div class="stats__grid">
-        <div class="stat fade"><span class="stat__n" data-count="12">00<sup>+</sup></span><span class="label" data-i18n="stats.years"></span></div>
-        <div class="stat fade" style="transition-delay:.08s"><span class="stat__n" data-count="48">00</span><span class="label" data-i18n="stats.projects"></span></div>
-        <div class="stat fade" style="transition-delay:.16s"><span class="stat__n" data-count="21">00</span><span class="label" data-i18n="stats.built"></span></div>
-        <div class="stat fade" style="transition-delay:.24s"><span class="stat__n" data-count="4">0</span><span class="label" data-i18n="stats.awards"></span></div>
+        <div class="stat fade"><span class="stat__n" data-count="7">0</span><span class="label" data-i18n="stats.years"></span></div>
+        <div class="stat fade" style="transition-delay:.08s"><span class="stat__n" data-count="18">00</span><span class="label" data-i18n="stats.projects"></span></div>
+        <div class="stat fade" style="transition-delay:.16s"><span class="stat__n" data-count="6">0</span><span class="label" data-i18n="stats.built"></span></div>
+        <div class="stat fade" style="transition-delay:.24s"><span class="stat__n" data-count="9">0</span><span class="label" data-i18n="stats.awards"></span></div>
       </div>
     </section>
 
@@ -138,7 +138,7 @@
         <p class="profile__label label label--bracket" data-i18n="profile.label">Profilo</p>
         <h2 class="profile__title h2 split" id="pf-title" data-i18n="profile.title"></h2>
         <figure class="profile__portrait fade" style="margin:0">
-          <img src="assets/img/ph-portrait.svg" data-i18n-alt="profile.portrait" alt="" loading="lazy">
+          <img src="assets/img/portrait.webp" data-i18n-alt="profile.portrait" alt="" loading="lazy">
           <figcaption>F. Turrini</figcaption>
         </figure>
         <div class="profile__bio fade">
@@ -146,13 +146,13 @@
           <p data-i18n="profile.bio2"></p>
         </div>
         <div class="career">
-          <div class="career__head"><span class="label label--bracket" data-i18n="profile.career">Percorso</span><span class="label">2012 — <span data-year></span></span></div>
+          <div class="career__head"><span class="label label--bracket" data-i18n="profile.career">Percorso</span><span class="label">2016 — <span data-year></span></span></div>
           <ol class="career__list">
-            <li class="career__item is-now fade"><span class="career__years">2021 — </span><span class="career__role" data-i18n="c1.role"></span><span class="career__place label" data-i18n="c1.place"></span></li>
-            <li class="career__item fade"><span class="career__years">2018 — 2021</span><span class="career__role" data-i18n="c2.role"></span><span class="career__place label" data-i18n="c2.place"></span></li>
-            <li class="career__item fade"><span class="career__years">2018</span><span class="career__role" data-i18n="c3.role"></span><span class="career__place label" data-i18n="c3.place"></span></li>
-            <li class="career__item fade"><span class="career__years">2015 — 2018</span><span class="career__role" data-i18n="c4.role"></span><span class="career__place label" data-i18n="c4.place"></span></li>
-            <li class="career__item fade"><span class="career__years">2014</span><span class="career__role" data-i18n="c5.role"></span><span class="career__place label" data-i18n="c5.place"></span></li>
+            <li class="career__item is-now fade"><span class="career__years">2023 — </span><span class="career__role" data-i18n="c1.role"></span><span class="career__place label" data-i18n="c1.place"></span></li>
+            <li class="career__item fade"><span class="career__years">2020 — 2023</span><span class="career__role" data-i18n="c2.role"></span><span class="career__place label" data-i18n="c2.place"></span></li>
+            <li class="career__item fade"><span class="career__years">2020</span><span class="career__role" data-i18n="c3.role"></span><span class="career__place label" data-i18n="c3.place"></span></li>
+            <li class="career__item fade"><span class="career__years">2019</span><span class="career__role" data-i18n="c4.role"></span><span class="career__place label" data-i18n="c4.place"></span></li>
+            <li class="career__item fade"><span class="career__years">2016</span><span class="career__role" data-i18n="c5.role"></span><span class="career__place label" data-i18n="c5.place"></span></li>
           </ol>
         </div>
       </div>
@@ -160,9 +160,9 @@
 
     <!-- FASCIA IMMAGINE -->
     <section class="band" data-tone="dark" aria-label="Citazione">
-      <img src="assets/img/ph-03.svg" alt="" loading="lazy">
+      <img src="assets/img/projects/aubrugg-01.webp" alt="" loading="lazy">
       <p class="lead split" data-i18n="band.quote"></p>
-      <span class="label label--bracket">N°02 · Ex Filanda</span>
+      <span class="label label--bracket">N°02 · Aubrugg, Wallisellen</span>
     </section>
 
     <!-- METODO -->
@@ -205,8 +205,8 @@
         <div class="contact__grid">
           <div class="contact__cell"><span class="label" data-i18n="contact.email">Email</span><a data-site="email" href="#"></a></div>
           <div class="contact__cell"><span class="label" data-i18n="contact.phone">Telefono</span><a data-site="phone" href="#"></a></div>
-          <div class="contact__cell"><span class="label" data-i18n="contact.studio">Studio</span><p><span data-site="studio"></span><br><span data-site="city"></span></p></div>
-          <div class="contact__cell"><span class="label" data-i18n="contact.social">Social</span><a href="https://instagram.com/" target="_blank" rel="noopener">Instagram ↗</a><a href="https://linkedin.com/" target="_blank" rel="noopener">LinkedIn ↗</a></div>
+          <div class="contact__cell"><span class="label" data-i18n="contact.studio">Studio</span><p><a data-site="studio" href="https://weberbrunner.ch/" target="_blank" rel="noopener"></a><br><span data-site="city"></span></p></div>
+          <div class="contact__cell"><span class="label" data-i18n="contact.social">Social</span><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram ↗</a><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn ↗</a></div>
         </div>
       </div>
     </section>
@@ -221,8 +221,8 @@
     </div>
   </footer>
 
-  <script src="assets/js/data.js?v=6"></script>
-  <script src="assets/js/i18n.js?v=6"></script>
-  <script src="assets/js/main.js?v=6"></script>
+  <script src="assets/js/data.js?v=8"></script>
+  <script src="assets/js/i18n.js?v=8"></script>
+  <script src="assets/js/main.js?v=8"></script>
 </body>
 </html>
