@@ -706,3 +706,31 @@ body.is-loading .head, body.is-loading .hero__info { opacity: 0; transform: tran
   .draw__lines path { stroke-dashoffset: 0 !important; }
   .cover .statement { position: relative; }
 }
+
+/* ---------- Caricamento stile Heron: linea arancio, disegno da sinistra a destra, scheda e registro ---------- */
+.hero { position: relative; }
+.loader { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .7s var(--ease), visibility 0s .7s; }
+body.is-loading .loader { opacity: 1; visibility: visible; transition: none; }
+.stage__loading { display: none !important; }
+.loader__scan { position: absolute; left: 0; right: 0; top: var(--scan-y, 50%); height: 1px; }
+.loader__scan i { position: absolute; left: 0; top: 0; height: 1px; width: var(--p, 0%); background: var(--accent); opacity: .7; }
+.loader__pct { position: absolute; left: var(--gut); bottom: 6px; font: 500 11px/1 var(--mono); letter-spacing: .08em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.loader__title { position: absolute; left: var(--gut); bottom: clamp(20px, 3vw, 40px); margin: 0; display: grid; font: 600 clamp(22px, 2.3vw, 40px)/1.02 var(--sora); letter-spacing: -.03em; text-transform: uppercase; color: var(--fg); }
+.loader__title span { display: block; overflow: hidden; }
+.loader__side { position: absolute; right: var(--gut); bottom: clamp(20px, 3vw, 40px); display: flex; gap: clamp(20px, 3vw, 48px); align-items: flex-end; }
+.loader__info { display: grid; gap: 4px; min-width: 230px; font: 500 10px/1.35 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.loader__info .w { color: var(--fg); padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px dashed var(--line); }
+.loader__info .r { display: grid; grid-template-columns: 70px 1fr; gap: 10px; }
+.loader__log { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; min-width: 220px; font: 500 10px/1.35 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.loader__info > *, .loader__log li { opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s; }
+.loader__info > .on, .loader__log li.on { opacity: 1; transform: none; }
+.loader__log li b { font-weight: 500; color: var(--accent); margin-right: 8px; }
+@media (max-width: 768px) {
+  .loader__title { font-size: clamp(20px, 6vw, 28px); bottom: auto; top: calc(var(--stage-b, 60%) + 28px); }
+  .loader__side { display: none; }
+}
+
+/* durante il caricamento solo linee: ombreggiatura, punti e indicazioni arrivano a fine disegno (come il render di Heron) */
+body.is-loading .draw__render, body.is-loading .draw__shade, body.is-loading .spots, body.is-loading .stage__bar { opacity: 0; }
+.draw__render { transition: opacity 1.4s var(--ease) .1s; }
+@media (max-width: 768px) { .loader__pct { left: auto; right: var(--gut); } }

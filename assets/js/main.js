@@ -270,26 +270,51 @@
       return resolve();
     }
     if (seen) document.body.classList.toggle("is-loading", false);
+    fitArt();
     const paths = $$(".draw__lines path", stage);
-    const total = seen ? 1300 : 2600;             // al secondo giro più veloce
-    const step = (total - 1100) / paths.length;
-    // ordine: prima terreno e muri, poi dettagli, alberi e quote
-    const rank = (p) => p.classList.contains("base") ? 0 : p.classList.contains("ln") ? 1 : p.classList.contains("fine") ? 2 : p.classList.contains("tree") ? 3 : 4;
-    paths.map((p, i) => [p, rank(p), i]).sort((x, y) => x[1] - y[1] || x[2] - y[2])
-      .forEach(([p], k) => { p.style.transitionDelay = `${Math.round(k * step)}ms`; });
-    const pct = $(".stage__pct", stage), t0 = performance.now();
+    const total = seen ? 1400 : 3200;              // al secondo giro piu veloce
+    const lineDur = seen ? 500 : 700;              // durata di ogni singola linea
+
+    // stile Heron: le linee compaiono da sinistra a destra, al passo della barra arancio
+    const art = $(".stage__art", stage);
+    const box = paths.map((p) => { try { return p.getBBox(); } catch { return { x: 0, width: 0 }; } });
+    const minX = Math.min(...box.map((b) => b.x)), maxX = Math.max(...box.map((b) => b.x + b.width));
+    const span = Math.max(1, maxX - minX), sweep = total - lineDur - 150;
+    paths.forEach((p, i) => {
+      const x = (box[i].x - minX) / span;          // 0 = bordo sinistro del disegno
+      p.style.transitionDuration = `${lineDur}ms`;
+      p.style.transitionDelay = `${Math.round(x * sweep + Math.random() * 120)}ms`;
+    });
+
+    // overlay: percentuale, linea arancio, scheda e registro che si compilano
+    const hero = $(".hero"), loader = $(".loader");
+    const pctEl = loader && $(".loader__pct", loader), scan = loader && $(".loader__scan", loader);
+    let infoRows = [], logRows = [];
+    if (loader && !seen) {
+      const hr = hero.getBoundingClientRect(), ar = art.getBoundingClientRect();
+      loader.style.setProperty("--scan-y", `${Math.round(ar.top - hr.top + ar.height * .52)}px`);
+      loader.style.setProperty("--stage-b", `${Math.round(stage.getBoundingClientRect().bottom - hr.top)}px`);
+      const info = $(".loader__info", loader), log = $(".loader__log", loader);
+      info.innerHTML = `<span class="w">${t("loader.welcome")}</span>` +
+        t("loader.info").split("||").map((r) => { const [k, v] = r.split("|"); return `<span class="r"><span>${k}</span><span>: ${v}</span></span>`; }).join("");
+      log.innerHTML = t("loader.log").split("|").map((x, i) => `<li><b>${String(i + 1).padStart(3, "0")}</b>${x}</li>`).join("");
+      infoRows = [...info.children]; logRows = [...log.children];
+    }
+    const t0 = performance.now();
     const tick = (now) => {
       const k = Math.min(1, (now - t0) / total);
-      pct.textContent = String(Math.round(k * 100)).padStart(3, "0");
+      if (scan) { scan.style.setProperty("--p", `${k * 100}%`); pctEl.textContent = `${Math.round(k * 100)}%`; }
+      infoRows.forEach((r, i) => r.classList.toggle("on", k > .04 + i * .08));
+      logRows.forEach((r, i) => r.classList.toggle("on", k > .1 + i * (.85 / logRows.length)));
       if (k < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(() => requestAnimationFrame(() => { stage.classList.remove("is-drawing"); requestAnimationFrame(tick); }));
     setTimeout(() => {
       store.sset("ft-drawn", "1");
       document.body.classList.remove("is-loading");
-      paths.forEach((p) => (p.style.transitionDelay = ""));
+      paths.forEach((p) => { p.style.transitionDelay = ""; p.style.transitionDuration = ""; });
       resolve();
-    }, total + 100);
+    }, total + 250);
   });
 
   /* Gioco: trascina per selezionare un'area e trovare i dettagli */
