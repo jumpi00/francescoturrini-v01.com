@@ -28,6 +28,24 @@
   const L = (obj) => (obj ? obj[lang] ?? obj.it : "");
 
   /* ---------- Link: onda di colore che attraversa le lettere al passaggio ---------- */
+  /* macchia grigia che segue il mouse sulle lettere dei link */
+  const WAVE_R = 4.5; // raggio in "lettere" (circa 5 lettere per lato)
+  const waveMove = (e) => {
+    const a = e.currentTarget, chs = a.querySelectorAll(".ch");
+    if (!chs.length) return;
+    const btn = a.classList.contains("btn");
+    const em = parseFloat(getComputedStyle(chs[0]).fontSize) * .6;
+    chs.forEach((c) => {
+      const r = c.getBoundingClientRect();
+      const d = Math.hypot((r.left + r.width / 2 - e.clientX) / (em * WAVE_R), (r.top + r.height / 2 - e.clientY) / (em * 2.2));
+      const k = Math.min(1, Math.max(0, 1 - d) * 1.7); // nucleo pieno di grigio, bordi sfumati
+      const g = Math.round(k * k * (3 - 2 * k) * 100); // 0..100, sfumatura morbida
+      if (!g) { c.style.color = ""; return; }
+      c.style.transitionDuration = ".12s";
+      c.style.color = btn ? `rgba(255,255,255,${(1 - g * .5 / 100).toFixed(2)})` : `color-mix(in srgb, var(--muted) ${g}%, var(--accent))`;
+    });
+  };
+  const waveLeave = (e) => e.currentTarget.querySelectorAll(".ch").forEach((c) => { c.style.color = ""; c.style.transitionDuration = ""; });
   const waveLinks = () => {
     const targets = new Set();
     const textOnly = (el) => [...el.childNodes].every((n) => n.nodeType === 3) && el.textContent.trim();
@@ -38,6 +56,10 @@
     targets.forEach((el) => {
       const txt = el.textContent;
       const link = el.closest("a");
+      if (!link.classList.contains("wave") && matchMedia("(hover: hover)").matches) {
+        link.addEventListener("pointermove", waveMove);
+        link.addEventListener("pointerleave", waveLeave);
+      }
       link.classList.add("wave");
       el.textContent = "";
       [...txt].forEach((c, i) => {
