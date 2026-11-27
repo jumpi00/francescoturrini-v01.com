@@ -748,9 +748,13 @@ body.is-loading .draw__render, body.is-loading .draw__shade, body.is-loading .sp
 .finale .contact { justify-content: flex-start; }
 .contact { padding-top: clamp(36px, 4vw, 64px); }
 
-/* link: un'onda grigia passa sulle lettere (stile bear.plus) */
-.wave:hover .ch, .wave:focus-visible .ch { animation: chwave .7s calc(var(--i) * 28ms) var(--ease) both; }
-@keyframes chwave { 0% { color: inherit; } 35% { color: var(--muted); } 100% { color: var(--accent); } }
-.btn.wave:hover .ch, .btn.wave:focus-visible .ch { animation-name: chwave-btn; }
-@keyframes chwave-btn { 0% { color: inherit; } 40% { color: rgba(255,255,255,.45); } 100% { color: inherit; } }
-@media (prefers-reduced-motion: reduce) { .wave:hover .ch { animation: none; color: var(--accent); } }
+/* link (stile bear.plus): al passaggio diventa arancio e le lettere sotto il mouse diventano grigie */
+.wave .ch { transition: color .35s var(--ease); }
+.wave:hover .ch { color: var(--accent); }
+.wave .ch:hover { color: var(--muted); transition-duration: 0s; }
+.wave .ch:hover + .ch, .wave .ch:has(+ .ch:hover) { color: color-mix(in srgb, var(--accent) 45%, var(--muted)); transition-duration: .08s; }
+.wave .ch:hover + .ch + .ch, .wave .ch:has(+ .ch + .ch:hover) { color: color-mix(in srgb, var(--accent) 75%, var(--muted)); transition-duration: .12s; }
+.btn.wave:hover .ch { color: inherit; }
+.btn.wave .ch:hover { color: rgba(255,255,255,.5); }
+.btn.wave .ch:hover + .ch, .btn.wave .ch:has(+ .ch:hover) { color: rgba(255,255,255,.75); }
+.btn.wave .ch:hover + .ch + .ch, .btn.wave .ch:has(+ .ch + .ch:hover) { color: rgba(255,255,255,.9); }
