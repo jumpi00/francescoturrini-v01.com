@@ -444,37 +444,6 @@
     strip.scrollBy({ left: (b.dataset.dir === "next" ? 1 : -1) * strip.clientWidth * .7, behavior: reduced ? "auto" : "smooth" });
   }));
 
-  /* ---------- Aggancio morbido su contatti + footer ----------
-     Solo quando smetti di scorrere e la sezione e gia quasi tutta in vista:
-     scorrimento lento con easing, che si interrompe se riprendi a scorrere. */
-  const finale = $(".finale");
-  if (finale && !reduced) {
-    let idle, anim = 0, busy = false;
-    const ease = (x) => 1 - Math.pow(1 - x, 3);
-    const stop = () => { if (anim) cancelAnimationFrame(anim); anim = 0; busy = false; };
-    ["wheel", "touchstart", "keydown", "pointerdown"].forEach((ev) => addEventListener(ev, stop, { passive: true }));
-    const glide = (to) => {
-      const from = scrollY, d = to - from, dur = Math.min(1100, 500 + Math.abs(d) * 1.4), t0 = performance.now();
-      busy = true; document.documentElement.style.scrollBehavior = "auto";
-      const step = (now) => {
-        const k = Math.min(1, (now - t0) / dur);
-        scrollTo(0, from + d * ease(k));
-        if (k < 1 && busy) anim = requestAnimationFrame(step);
-        else { busy = false; anim = 0; document.documentElement.style.scrollBehavior = ""; }
-      };
-      anim = requestAnimationFrame(step);
-    };
-    addEventListener("scroll", () => {
-      if (busy) return;
-      clearTimeout(idle);
-      idle = setTimeout(() => {
-        const top = finale.getBoundingClientRect().top;
-        // aggancia solo se mancano meno del 30% di schermo (in su o in giu)
-        if (Math.abs(top) > 2 && Math.abs(top) < innerHeight * .3) glide(scrollY + top);
-      }, 180);
-    }, { passive: true });
-  }
-
   /* ---------- Avvio ---------- */
   const arrow = '<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
   const fillSite = () => $$("[data-site]").forEach((el) => {
