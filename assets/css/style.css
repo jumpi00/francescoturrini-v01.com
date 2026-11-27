@@ -752,3 +752,80 @@ body.is-loading .draw__render, body.is-loading .draw__shade, body.is-loading .sp
 .wave .ch { transition: color .45s var(--ease); }
 .wave:hover .ch { color: var(--accent); }
 .btn.wave:hover .ch { color: inherit; }
+
+/* ================= Correzioni 27/11 ================= */
+/* header: lingua centrata in verticale come marchio e menu */
+.lang { align-items: center; }
+
+/* carriera: "in corso" */
+.career__years span { color: inherit; }
+
+/* lavori: indicazione di scorrimento (solo dove si scorre col dito) */
+.works__swipe { display: none; }
+
+/* footer a riquadri (stile Heron) */
+.foot { padding: 0 var(--gut) 16px; }
+.foot__grid { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr 1fr; border: 1px solid var(--line); border-bottom: 0; }
+.foot__cell { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 16px 18px; min-height: 150px; }
+.foot__cell + .foot__cell { border-left: 1px solid var(--line); }
+.foot__claim { margin: 0; font: 600 clamp(18px, 1.6vw, 26px)/1.05 var(--sora); letter-spacing: -.02em; text-transform: uppercase; max-width: 16ch; }
+.foot__k { font: 500 10px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.foot__k--2 { margin-top: 14px; }
+.foot__cell a { font: 500 15px/1.35 var(--sora); letter-spacing: -.01em; text-decoration: none; overflow-wrap: anywhere; }
+.foot__wordbox { position: relative; border: 1px solid var(--line); padding: 18px 18px 12px; overflow: hidden;
+  background-image: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 8px); background-size: 100% 1px; background-repeat: no-repeat; background-position: 0 6px; }
+.foot__plus { position: absolute; width: 11px; height: 11px; }
+.foot__plus::before, .foot__plus::after { content: ""; position: absolute; background: var(--fg); }
+.foot__plus::before { left: 5px; top: 0; width: 1px; height: 11px; }
+.foot__plus::after { top: 5px; left: 0; height: 1px; width: 11px; }
+.foot__plus--tl { left: 4px; top: 4px; } .foot__plus--tr { right: 4px; top: 4px; }
+.foot__plus--bl { left: 4px; bottom: 4px; } .foot__plus--br { right: 4px; bottom: 4px; }
+.foot__wordbox .foot__word { border-top: 0; padding-top: 6px; text-align: center; }
+.foot__bar { display: flex; flex-wrap: nowrap; gap: 0; margin-top: 0; padding-top: 0; border: 1px solid var(--line); border-top: 0; }
+.foot__b { padding: 12px 14px; font: 500 10px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); text-decoration: none; }
+.foot__b + .foot__b { border-left: 1px solid var(--line); }
+.foot__b--wide { flex: 1; }
+a.foot__b { color: var(--fg); white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .foot__grid { grid-template-columns: 1fr 1fr; }
+  .foot__cell--claim { grid-column: 1 / -1; min-height: 0; border-bottom: 1px solid var(--line); }
+  .foot__cell:nth-child(3) { border-left: 0; }
+  .foot__cell:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .foot__cell:nth-child(2) { border-left: 0; }
+  .foot__cell:nth-child(4) { border-left: 1px solid var(--line); }
+  .foot__cell { min-height: 0; }
+}
+
+@media (max-width: 768px) {
+  /* hero: sta tutta in una schermata, il disegno si adatta (vedi fitArt) */
+  .hero { height: 100svh; min-height: 560px; padding-bottom: 0; }
+  .stage { flex: 1 1 0; min-height: 0; }
+  .stage__art { margin: 12px 0 6px; }
+  .hero__cell--title { padding-block: 10px 8px; }
+  /* meno vuoto tra numeri e lavori, e tra lavori e profilo */
+  .stats { padding-bottom: 36px; }
+  .works { padding-block: 36px 8px; }
+  .profile { padding-top: 56px; }
+  .works__track { padding-bottom: 8px; }
+  /* indicazione per scorrere i progetti */
+  .works__swipe { display: flex; align-items: center; gap: 10px; grid-column: 1 / span 12; margin: 14px 0 0; color: var(--muted); }
+  .works__swipe i { position: relative; width: 44px; height: 1px; background: currentColor; overflow: hidden; }
+  .works__swipe i::after { content: ""; position: absolute; inset: 0; background: var(--accent); transform: translateX(-100%); animation: swipe 1.8s var(--ease) infinite; }
+  /* sottotitolo dei progetti su una riga con "…" */
+  .card__tag { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .card__meta { grid-template-columns: minmax(0, 1fr) auto; }
+  /* pulsante contatti a tutta larghezza */
+  .contact__cta { justify-self: stretch; width: 100%; }
+  .contact__cta .btn { width: 100%; justify-content: space-between; }
+}
+@keyframes swipe { 60%, 100% { transform: translateX(100%); } }
+@media (max-width: 480px) {
+  .foot__bar { flex-wrap: wrap; }
+  .foot__b--wide { order: 3; flex-basis: 100%; border-left: 0 !important; border-top: 1px solid var(--line); }
+  .foot__word { font-size: 20vw; }
+}
+@media (max-width: 900px) {
+  .foot__cell:nth-child(4) { grid-column: 1 / -1; border-left: 0; flex-direction: row; flex-wrap: wrap; column-gap: 22px; }
+  .foot__cell:nth-child(4) .foot__k { flex-basis: 100%; }
+}

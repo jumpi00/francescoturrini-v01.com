@@ -284,14 +284,10 @@
     if (scrubEl) {
       const ws = scrubEl.querySelectorAll(".w");
       if (ws.length) {
-        const r = scrubEl.getBoundingClientRect();
-        // parte quando il testo entra dal basso e finisce PRIMA che il blocco si fermi in alto:
-        // quando il testo è fermo è già tutto acceso
-        const from = innerHeight * .9, to = innerHeight * .32;
-        const p = reduced ? 1 : Math.min(1, Math.max(0, (from - r.top) / (from - to)));
-        const win = 7, n = ws.length, x = p * (n + win);
-        ws.forEach((w, i) => {
-          const k = Math.min(1, Math.max(0, (x - i) / win));
+        const from = innerHeight * .88, span = innerHeight * .34; // una parola si accende risalendo dall'88% al 54% dello schermo
+        ws.forEach((w) => {
+          const top = w.getBoundingClientRect().top;
+          const k = reduced ? 1 : Math.min(1, Math.max(0, (from - top) / span));
           w.style.opacity = String(.14 + .86 * k * k * (3 - 2 * k)); // smoothstep: sfumatura morbida
         });
       }
@@ -316,7 +312,14 @@
   const fitArt = () => {
     const art = stage && $(".stage__art", stage), bar = stage && $(".stage__bar", stage);
     if (!art) return;
-    if (innerWidth <= 768) { art.style.width = ""; return; }
+    if (innerWidth <= 768) {
+      art.style.width = ""; art.style.marginLeft = "";
+      const sw = stage.clientWidth, avail = stage.clientHeight - (bar ? bar.offsetHeight : 0) - 30;
+      const w = Math.max(sw * .8, Math.min(sw * 1.3, avail * 1600 / 760));
+      art.style.width = `${Math.round(w)}px`;
+      art.style.marginLeft = `${Math.round((sw - w) / 2)}px`;
+      return;
+    }
     const avail = stage.clientHeight - (bar ? bar.offsetHeight : 0) - 46; // margini sopra/sotto il disegno
     art.style.width = `${Math.max(320, Math.min(stage.clientWidth, avail * 1600 / 760))}px`;
   };

@@ -8,7 +8,7 @@ window.SITE = {
   studio: "weberbrunner architekten",
   studioUrl: "https://weberbrunner.ch/",
   email: "francescoturrini@gmail.com",
-  phone: "+41 00 000 00 00",
+  phone: "+41 78 261 97 90",
   city: { it: "Zurigo", en: "Zurich" },
 };
 
