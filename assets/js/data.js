@@ -7,7 +7,7 @@ window.SITE = {
   name: "Francesco Turrini",
   studio: "weberbrunner architekten",
   studioUrl: "https://weberbrunner.ch/",
-  email: "hello@turrini.com",
+  email: "francescoturrini@gmail.com",
   phone: "+41 00 000 00 00",
   city: { it: "Zurigo", en: "Zurich" },
 };

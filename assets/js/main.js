@@ -42,6 +42,12 @@
       if (coverImgAlt) coverImgAlt.alt = t("img.alt", { title: L(PROJECTS[0].title), place: L(PROJECTS[0].place) });
       const st = $("[data-stage]");
       if (st && st.classList.contains("is-done")) $(".stage__count", st).innerHTML = `${t("draw.done")} <b class="found">4</b>/4`;
+      // striscia che scorre (stile Heron): due copie per un loop continuo
+      const mq = $(".marquee__track");
+      if (mq) {
+        const items = t("marquee.items").split("|").map((x) => `<span class="mq"><i></i>${x}</span>`).join("");
+        mq.innerHTML = items + items;
+      }
     }
     if (document.body.dataset.page === "project") { renderProject(); }
     document.title = document.body.dataset.page === "project" && current ? `${L(current.title)} — ${SITE.name}` : t("meta.title");
@@ -216,7 +222,7 @@
   };
 
   /* ---------- Scroll: header, parallasse, orizzontale ---------- */
-  const head = $(".head"), coverImg = $(".cover__img"), coverText = $(".cover .statement > .grid"), bandImg = $(".band img");
+  const head = $(".head"), coverImg = $(".cover__img"), coverText = $(".statement__big"), bandImg = $(".band img");
   let lastY = scrollY;
   const onScroll = () => {
     const y = scrollY;
@@ -224,7 +230,7 @@
     lastY = y;
     if (coverImg) {
       const r = coverImg.parentElement.getBoundingClientRect();
-      const k = Math.min(1, Math.max(0, 1 - r.top / innerHeight)); // 0 = foto sotto lo schermo, 1 = a schermo pieno
+      const k = Math.min(1, Math.max(0, 1 - r.top / (innerHeight * .6))); // 0 = foto ancora lontana, 1 = foto che copre il testo
       if (!reduced) coverImg.style.transform = `scale(${1.08 - k * .08})`;
       if (coverText) coverText.style.opacity = String(1 - k * .85);
     }
