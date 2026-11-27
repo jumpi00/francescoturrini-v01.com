@@ -250,6 +250,18 @@
 
   /* ---------- Hero: la casa si disegna durante il caricamento (stile Heron) ---------- */
   const stage = $("[data-stage]");
+  // il disegno occupa tutto lo spazio libero della prima schermata, mantenendo le proporzioni
+  const fitArt = () => {
+    const art = stage && $(".stage__art", stage), bar = stage && $(".stage__bar", stage);
+    if (!art) return;
+    if (innerWidth <= 768) { art.style.width = ""; return; }
+    const avail = stage.clientHeight - (bar ? bar.offsetHeight : 0) - 46; // margini sopra/sotto il disegno
+    art.style.width = `${Math.max(320, Math.min(stage.clientWidth, avail * 1600 / 760))}px`;
+  };
+  fitArt();
+  addEventListener("resize", fitArt);
+  addEventListener("load", fitArt);
+  if (document.fonts) document.fonts.ready.then(fitArt);
   const runDrawing = () => new Promise((resolve) => {
     const seen = store.sget("ft-drawn");
     if (!stage || reduced) {

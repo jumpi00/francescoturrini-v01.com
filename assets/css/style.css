@@ -205,10 +205,11 @@ section { position: relative; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Hero: la casa si disegna + gioco (stile Heron) ---------- */
-.hero { padding-top: calc(var(--head-h) + clamp(16px, 2vw, 28px)); min-height: 100svh; display: flex; flex-direction: column; gap: clamp(20px, 2.5vw, 36px); padding-bottom: clamp(24px, 3vw, 48px); }
+/* la prima schermata riempie esattamente il viewport: la fascia poggia sul bordo in basso */
+.hero { padding-top: calc(var(--head-h) + clamp(12px, 1.6vw, 24px)); height: 100vh; height: 100svh; min-height: 620px; display: flex; flex-direction: column; gap: clamp(14px, 1.8vw, 26px); padding-bottom: 0; }
 
 .stage {
-  position: relative; flex: 1; justify-content: center;
+  position: relative; flex: 1 1 0; min-height: 0; justify-content: center;
   border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
   display: flex; flex-direction: column;
 }
@@ -565,6 +566,10 @@ body.is-loading .head, body.is-loading .hero__info { opacity: 0; transform: tran
 
 /* ≤1280: laptop */
 @media (max-width: 1280px) {
+  .hero__bar { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 1.4fr); }
+  .hero__title { font-size: clamp(36px, 3.9vw, 60px); }
+}
+@media (max-width: 1024px) {
   .hero__bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .hero__cell--title { grid-column: 1 / -1; border-bottom: 1px solid var(--line); }
   .hero__cell--text { border-left: 0 !important; }
@@ -622,8 +627,9 @@ body.is-loading .head, body.is-loading .hero__info { opacity: 0; transform: tran
   .hero__bar { grid-template-columns: 1fr; }
   .hero__cell--cta { border-left: 0 !important; border-top: 1px solid var(--line); min-height: 64px; }
   .statement__row { grid-template-columns: 1fr; gap: 18px; }
-  .stage { min-height: 0; overflow: hidden; }
-  .stage__art { width: 130%; min-width: 0; margin: 34px 0 8px -15%; }
+  .hero { height: auto; min-height: 0; padding-bottom: 24px; }
+  .stage { flex: none; min-height: 0; overflow: hidden; }
+  .stage__art { width: 130% !important; min-width: 0; margin: 34px 0 8px -15%; }
   .stage__bar { flex-direction: column; gap: 6px; }
   /* su telefono una nota alla volta, in alto sul disegno */
   .note, .note--left, .note--up {
