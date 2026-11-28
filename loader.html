@@ -16,7 +16,7 @@
     .L { position: fixed; inset: 0; background: var(--bg); color: var(--fg); --head: 72px; --bar: 150px; }
     /* testata (compare alla fine) */
     .L-head { position: absolute; left: 0; right: 0; top: 0; height: var(--head); display: grid; grid-template-columns: auto 1fr repeat(4, clamp(110px, 10vw, 180px)) clamp(140px, 12vw, 210px); }
-    .L-cell { position: relative; padding: 12px 14px; border-left: 1px solid var(--line); font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; display: flex; justify-content: space-between; opacity: 0; transform: translateY(-6px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+    .L-cell { position: relative; padding: 12px 14px; border-left: 1px solid var(--line); font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; display: flex; justify-content: space-between; opacity: 0; transform: translateY(-6px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
     .L-cell .n { color: var(--muted); font-size: 11px; }
     .L-cell.on { opacity: 1; transform: none; }
     .L-brand { display: flex; align-items: center; gap: 12px; padding: 0 var(--gut); border-left: 0; border-right: 1px solid var(--line); text-transform: none; letter-spacing: -.02em; font: 600 15px/1 var(--sora); justify-content: flex-start; }
@@ -55,7 +55,7 @@
     .L-log b { font-weight: 500; color: var(--accent); margin-right: 8px; }
     .L-type { color: var(--muted); }
     .L-type.done { color: var(--fg); transition: color .4s; }
-    .L-out { transition: opacity .8s var(--ease); }
+    .L-out { transition: opacity .4s var(--ease); }
     .L.is-out .L-out { opacity: 0; }
     /* barra in basso (compare alla fine) */
     .L-bar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--bar); display: grid; grid-template-columns: minmax(0, 5.6fr) minmax(0, 4fr) minmax(0, 2fr); }
@@ -67,7 +67,7 @@
     .L-bar a { position: relative; color: var(--accent); text-decoration: none; font: 500 13px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; opacity: 0; transition: opacity .7s var(--ease) .25s; }
     .L-bar a svg { position: absolute; right: 14px; bottom: 14px; }
     .L-bar h1 i { opacity: 0; }
-    .L.is-bar .L-bar h1 i { transform: none; opacity: 1; transition: transform 1.4s var(--ease), opacity .6s var(--ease); }
+    .L.is-bar .L-bar h1 i { transform: none; opacity: 1; transition: transform .9s var(--ease), opacity .4s var(--ease); }
     .L.is-bar .L-bar p, .L.is-bar .L-bar a { opacity: 1; }
     .L-bar > * + * { border-left-color: transparent; transition: border-color .6s; }
     .L.is-bar .L-bar > * + * { border-left-color: var(--line); }
@@ -150,9 +150,9 @@
     const T0 = 900;            // pagina vuota
     const DRAW = 7500;         // da 0% a 100%
     const T1 = T0 + DRAW;      // 100%
-    const T2 = T1 + 450;       // apertura della fascia
-    const OPEN = 1500;          // durata apertura
-    const T3 = T2 + OPEN + 300; // testata e barra
+    const T2 = T1 + 200;       // apertura della fascia
+    const OPEN = 650;          // durata apertura
+    const T3 = T2 + OPEN + 150; // testata e barra
 
     // clip del render (fascia)
     let defs = $("defs", svg); if (!defs) { defs = document.createElementNS(NS, "defs"); svg.prepend(defs); }
@@ -188,7 +188,7 @@
     };
 
     let t0 = 0, raf = 0;
-    const SPEED = 1.4;   // velocita generale: 1.4 = 40% piu veloce
+    const SPEED = 1.8;   // velocita generale: 1.4 = 40% piu veloce
     const FREEZE = new URLSearchParams(location.search).get("t");   // solo per controllo: ?t=ms blocca un istante
     const frame = (now) => {
       const t = FREEZE !== null ? +FREEZE : (now - t0) * SPEED;
