@@ -1099,3 +1099,15 @@ html[lang="it"] [data-l="en"], html[lang="en"] [data-l="it"] { display: none !im
   .contact__words { display: none; }
   .contact__center { opacity: 1 !important; transform: none !important; }
 }
+
+/* tavolo da disegno: pianta nascosta che si scopre sotto il mouse */
+.contact__board { -webkit-mask-image: radial-gradient(circle 240px at var(--cx, 50%) var(--cy, 50%), #000 35%, transparent 100%);
+                          mask-image: radial-gradient(circle 240px at var(--cx, 50%) var(--cy, 50%), #000 35%, transparent 100%); }
+.contact__plan { position: absolute; left: 50%; top: 50%; width: min(118vw, 190vh); height: auto; transform: translate(-50%, -50%); }
+.pl-walls rect { fill: var(--fg); opacity: .78; }
+.pl-thin { fill: none; stroke: var(--fg); stroke-width: 1; opacity: .55; vector-effect: non-scaling-stroke; }
+.pl-lab text, .pl-v { fill: var(--muted); font-family: var(--mono); letter-spacing: .12em; }
+.contact__plan { width: min(92vw, 128vh); width: min(92vw, 128svh); }
+/* la sezione non deve centrare/restringere il blocco fisso (place-items rimasto dalla versione precedente) */
+.finale .contact, .contact { place-items: normal; justify-items: normal; }
+.contact__stick { width: 100%; }

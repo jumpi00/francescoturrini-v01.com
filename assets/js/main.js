@@ -537,33 +537,15 @@
       scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
     }));
 
-    // desktop: prospettiva + griglia da disegno + quota dal mouse al pulsante
+    // desktop: tavolo da disegno; sotto il mouse compaiono la griglia e una pianta nascosta
     if (matchMedia("(hover: hover)").matches && !reduced) {
-      const stick = $(".contact__stick"), board = $(".contact__board"), dim = $(".contact__dim"), btn = $(".contact__cta .btn");
-      const [dl, da, db] = $$("line", dim), dt = $("text", dim);
+      const stick = $(".contact__stick"), board = $(".contact__board");
       cSec.addEventListener("pointermove", (e) => {
         const r = stick.getBoundingClientRect();
-        const x = e.clientX - r.left, y = e.clientY - r.top;
-        tmx = x / r.width * 2 - 1; tmy = y / r.height * 2 - 1;
-        if (!raf) raf = requestAnimationFrame(tick);
-        board.style.setProperty("--cx", `${x}px`); board.style.setProperty("--cy", `${y}px`);
+        board.style.setProperty("--cx", `${e.clientX - r.left}px`); board.style.setProperty("--cy", `${e.clientY - r.top}px`);
         stick.classList.add("is-hover");
-        const b = btn.getBoundingClientRect(), bx = b.left + b.width / 2 - r.left, by = b.top + b.height / 2 - r.top;
-        const dx = x - bx, dy = y - by, d = Math.hypot(dx, dy);
-        const near = d < 40 || !cSec.classList.contains("is-ready");
-        dim.classList.toggle("is-on", !near);
-        if (near) return;
-        const nx = -dy / d * 7, ny = dx / d * 7;      // stanghette perpendicolari agli estremi
-        const set = (l, a, b, c, e2) => { l.setAttribute("x1", a); l.setAttribute("y1", b); l.setAttribute("x2", c); l.setAttribute("y2", e2); };
-        set(dl, bx, by, x, y);
-        set(da, bx - nx, by - ny, bx + nx, by + ny);
-        set(db, x - nx, y - ny, x + nx, y + ny);
-        const ang = Math.atan2(dy, dx) * 180 / Math.PI, flip = ang > 90 || ang < -90 ? 180 : 0;
-        dt.setAttribute("x", (bx + x) / 2); dt.setAttribute("y", (by + y) / 2);
-        dt.setAttribute("transform", `rotate(${ang + flip} ${(bx + x) / 2} ${(by + y) / 2}) translate(0 -9)`);
-        dt.textContent = `${(d / 100).toFixed(2).replace(".", lang === "it" ? "," : ".")} m`;
       });
-      cSec.addEventListener("pointerleave", () => { tmx = 0; tmy = 0; stick.classList.remove("is-hover"); dim.classList.remove("is-on"); if (!raf) raf = requestAnimationFrame(tick); });
+      cSec.addEventListener("pointerleave", () => stick.classList.remove("is-hover"));
     }
   }
 
