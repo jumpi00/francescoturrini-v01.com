@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=91">
+  <link rel="stylesheet" href="assets/css/style.css?v=92">
   <style>
     /* ===== Loader ricostruito da zero sul video di riferimento (Heron) ===== */
     html, body { height: 100%; overflow: hidden; }
@@ -58,7 +58,8 @@
     .L-row { display: grid; grid-template-columns: 76px 1fr; gap: 8px; min-height: 1.45em; }
     .L-log { width: 240px; }
     .L-log div { min-height: 1.45em; }
-    .L-log b { font-weight: 500; color: var(--accent); margin-right: 8px; }
+    .L-log b { font-weight: 500; color: var(--accent); margin-right: 8px; font-variant-numeric: tabular-nums; }
+    .tp-rest, .L-type .tp-rest { visibility: hidden; }
     .L-type { color: var(--muted); }
     .L-type.done { color: var(--fg); transition: color .4s; }
     .L-out { transition: opacity .4s var(--ease); }
@@ -189,9 +190,10 @@
       scan.style.top = `${geo.scanY}px`; pct.style.top = `${geo.scanY - 16}px`;
     };
 
-    const typeAt = (el, k) => {        // scrittura carattere per carattere
+    const typeAt = (el, k) => {   // scrittura carattere per carattere: lo spazio del testo intero e gia riservato, nulla si sposta
       const full = el.dataset.text, n = Math.round(clamp(k) * full.length);
-      el.textContent = full.slice(0, n);
+      if (!el._a) { el.textContent = ""; el._a = document.createTextNode(""); el._b = document.createElement("span"); el._b.className = "tp-rest"; el.append(el._a, el._b); el._n = -1; }
+      if (el._n !== n) { el._n = n; el._a.data = full.slice(0, n); el._b.textContent = full.slice(n); }
       el.classList.toggle("done", k >= 1);
     };
 

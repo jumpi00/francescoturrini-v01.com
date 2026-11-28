@@ -434,7 +434,12 @@
       t("loader.info").split("||").map((r) => { const [k, v] = r.split("|"); return `<span class="r on"><span class="tp" data-text="${k}"></span><span class="tp" data-text=": ${v}"></span></span>`; }).join("");
     log.innerHTML = t("loader.log").split("|").map((x, i) => `<li class="on"><b>${String(i + 1).padStart(3, "0")}</b><span class="tp" data-text="${x}"></span></li>`).join("");
     const types = $$(".tp", info), logTypes = $$(".tp", log), logNums = $$("b", log);
-    const typeAt = (el, k) => { const full = el.dataset.text, n = Math.round(clamp(k) * full.length); el.textContent = full.slice(0, n); el.classList.toggle("done", k >= 1); };
+    const typeAt = (el, k) => {   // scrittura carattere per carattere: lo spazio del testo intero e gia riservato, nulla si sposta
+      const full = el.dataset.text, n = Math.round(clamp(k) * full.length);
+      if (!el._a) { el.textContent = ""; el._a = document.createTextNode(""); el._b = document.createElement("span"); el._b.className = "tp-rest"; el.append(el._a, el._b); el._n = -1; }
+      if (el._n !== n) { el._n = n; el._a.data = full.slice(0, n); el._b.textContent = full.slice(n); }
+      el.classList.toggle("done", k >= 1);
+    };
     document.body.classList.add("is-heron");
 
     const t0 = performance.now();
