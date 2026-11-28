@@ -1234,3 +1234,40 @@ body.is-revealing .loader__scan { opacity: 0; transition: opacity .3s; }
 /* popup della casa: quadrato con la X sempre su fondo bianco */
 .note__x { background: #fff; }
 .note__x:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ================= Caricamento del sito = loader.html (stile Heron) ================= */
+/* pagina vuota durante il caricamento: niente righelli, crocette e bordi del riquadro */
+body.is-heron .stage__tick, body.is-heron .stage__plus { opacity: 0; transition: opacity .6s var(--ease); }
+body.is-loading.is-heron .stage { border-color: transparent; }
+body.is-heron .stage { transition: border-color .4s var(--ease); }
+/* titolo: righe che salgono */
+.loader__title span { display: block; overflow: hidden; }
+.loader__title span i { display: block; font-style: normal; transform: translateY(105%); }
+/* scheda e registro scritti carattere per carattere */
+.loader__info > *, .loader__log li { transform: none; }
+.loader__info .w { position: relative; border-bottom: 0; }
+.loader__info .w::after { content: ""; position: absolute; left: 0; bottom: 0; height: 1px; width: var(--u, 0%); background: var(--fg); opacity: .5; }
+.loader .tp { color: var(--muted); }
+.loader .tp.done { color: var(--fg); transition: color .4s; }
+.loader__info .r { min-height: 1.35em; }
+.loader__log li { min-height: 1.35em; }
+.loader .loader__title, .loader .loader__side { transition: opacity .4s var(--ease); }
+.loader.is-out .loader__title, .loader.is-out .loader__side { opacity: 0; }
+.loader__scan { transition: opacity .3s; }
+/* le due linee della fascia */
+.loader__band { height: 2px; top: -1px; will-change: transform; transition: none; }
+body.is-heron .loader__band { opacity: 0; }
+/* copia del disegno per l'apertura a fascia */
+.stage__art { position: relative; }
+.stage__art .draw--top { position: absolute; left: 0; top: 0; width: 100%; height: auto; background: var(--bg); will-change: clip-path; }
+.stage__art.is-band > svg.draw:not(.draw--top) .draw__render, .stage__art.is-band > svg.draw:not(.draw--top) .draw__shade { display: none; }
+.stage__art .draw--top .draw__lines path { stroke-dashoffset: 0 !important; transition: none !important; }
+.stage__art .draw--top .draw__render { opacity: 1 !important; transition: none !important; }
+.stage__art .draw--top .draw__shade { opacity: .55 !important; transition: none !important; }
+.stage__art.no-tr .draw__render, .stage__art.no-tr .draw__shade { transition: none !important; }
+/* alla fine il caricamento sparisce subito (le linee sono gia diventate i bordi) */
+body.is-framed .loader { transition: none; }
+/* testata: "Scrivimi" arriva per primo, poi il resto */
+.head__cta { transition: opacity .5s var(--ease); }
+body.is-loading .head__cta { opacity: 0; }
+body.is-framed .stage { transition: none; }

@@ -377,77 +377,97 @@
     }
     fitArt();
     const paths = $$(".draw__lines path", stage);
-    const total = seen ? 1400 : 3200;              // al secondo giro piu veloce
-    const lineDur = seen ? 500 : 700;              // durata di ogni singola linea
-
-    // stile Heron: le linee compaiono da sinistra a destra, al passo della barra arancio
-    const art = $(".stage__art", stage);
-    const box = paths.map((p) => { try { return p.getBBox(); } catch { return { x: 0, width: 0 }; } });
-    const minX = Math.min(...box.map((b) => b.x)), maxX = Math.max(...box.map((b) => b.x + b.width));
-    const span = Math.max(1, maxX - minX), sweep = total - lineDur - 150;
-    paths.forEach((p, i) => {
-      const x = (box[i].x - minX) / span;          // 0 = bordo sinistro del disegno
-      p.style.transitionDuration = `${lineDur}ms`;
-      p.style.transitionDelay = `${Math.round(x * sweep + Math.random() * 120)}ms`;
-    });
-
-    // overlay: percentuale, linea arancio, scheda e registro che si compilano
+    const art = $(".stage__art", stage), svg = $("svg.draw", stage);
     const hero = $(".hero"), loader = $(".loader");
-    const pctEl = loader && $(".loader__pct", loader), scan = loader && $(".loader__scan", loader);
-    let infoRows = [], logRows = [];
-    if (loader && !seen) {
-      const hr = hero.getBoundingClientRect(), ar = art.getBoundingClientRect();
-      loader.style.setProperty("--scan-y", `${Math.round(ar.top - hr.top + ar.height * .52)}px`);
-      loader.style.setProperty("--stage-b", `${Math.round(stage.getBoundingClientRect().bottom - hr.top)}px`);
-      const info = $(".loader__info", loader), log = $(".loader__log", loader);
-      info.innerHTML = `<span class="w">${t("loader.welcome")}</span>` +
-        t("loader.info").split("||").map((r) => { const [k, v] = r.split("|"); return `<span class="r"><span>${k}</span><span>: ${v}</span></span>`; }).join("");
-      log.innerHTML = t("loader.log").split("|").map((x, i) => `<li><b>${String(i + 1).padStart(3, "0")}</b>${x}</li>`).join("");
-      infoRows = [...info.children]; logRows = [...log.children];
+
+    /* ---- seconda visita nella sessione: disegno rapido, senza caricamento ---- */
+    if (seen || !loader || !svg) {
+      const total = 1400, lineDur = 500;
+      const box = paths.map((q) => { try { return q.getBBox(); } catch { return { x: 0, width: 0 }; } });
+      const minX = Math.min(...box.map((b) => b.x)), maxX = Math.max(...box.map((b) => b.x + b.width)), span = Math.max(1, maxX - minX);
+      paths.forEach((q, i) => { q.style.transitionDuration = `${lineDur}ms`; q.style.transitionDelay = `${Math.round((box[i].x - minX) / span * (total - lineDur) + Math.random() * 120)}ms`; });
+      requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove("is-drawing")));
+      setTimeout(() => {
+        document.body.classList.remove("is-loading");
+        paths.forEach((q) => { q.style.transitionDelay = ""; q.style.transitionDuration = ""; });
+        resolve();
+      }, total + 250);
+      return;
     }
+
+    /* ---- prima visita: caricamento ricostruito sul video di riferimento (vedi loader.html) ---- */
+    const SPEED = 1.8;                         // velocita generale
+    const T0 = 900, DRAW = 7500, T1 = T0 + DRAW, T2 = T1 + 200, OPEN = 900;
+    const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+    const easeIO = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const easeO = (x) => 1 - Math.pow(1 - x, 3), easeQ = (x) => 1 - Math.pow(1 - x, 4);
+
+    // linee: le guida il tempo, non le transizioni CSS
+    stage.classList.remove("is-drawing");
+    paths.forEach((q) => { q.style.transition = "none"; q.style.strokeDashoffset = "1"; });
+    const box = paths.map((q) => { try { return q.getBBox(); } catch { return { x: 0, width: 0 }; } });
+    const minX = Math.min(...box.map((b) => b.x)), maxX = Math.max(...box.map((b) => b.x + b.width)), span = Math.max(1, maxX - minX);
+    const plan = paths.map((q, i) => ({ q, start: T0 + 250 + (box[i].x - minX) / span * (DRAW - 1500) + Math.random() * 550, dur: 600 + Math.random() * 600 }));
+
+    // copia del disegno finito sopra, scoperta a fascia con un ritaglio CSS (fluido)
+    const topSvg = svg.cloneNode(true);
+    topSvg.classList.add("draw--top"); topSvg.setAttribute("aria-hidden", "true");
+    topSvg.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));   // niente id doppi: usa i filtri dell'originale
+    topSvg.style.clipPath = "inset(50% 0 50% 0)";
+    art.classList.add("is-band");
+    svg.after(topSvg);
+
+    // testi del caricamento
+    const hr = hero.getBoundingClientRect(), ar = art.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const scanY = ar.top - hr.top + ar.height * .52;
+    loader.style.setProperty("--scan-y", `${Math.round(scanY)}px`);
+    loader.style.setProperty("--stage-b", `${Math.round(sr.bottom - hr.top)}px`);
+    const frameT = sr.top - hr.top, frameB = sr.bottom - hr.top;   // dove le due linee diventano i bordi
+    const scan = $(".loader__scan", loader), pctEl = $(".loader__pct", loader);
+    const eT = $(".loader__band--t", loader), eB = $(".loader__band--b", loader);
+    const titleLines = $$(".loader__title span", loader).map((sp) => { const i = document.createElement("i"); i.textContent = sp.textContent; sp.textContent = ""; sp.appendChild(i); return i; });
+    const info = $(".loader__info", loader), log = $(".loader__log", loader);
+    info.innerHTML = `<span class="w on"><span class="tp" data-text="${t("loader.welcome")}"></span></span>` +
+      t("loader.info").split("||").map((r) => { const [k, v] = r.split("|"); return `<span class="r on"><span class="tp" data-text="${k}"></span><span class="tp" data-text=": ${v}"></span></span>`; }).join("");
+    log.innerHTML = t("loader.log").split("|").map((x, i) => `<li class="on"><b>${String(i + 1).padStart(3, "0")}</b><span class="tp" data-text="${x}"></span></li>`).join("");
+    const types = $$(".tp", info), logTypes = $$(".tp", log), logNums = $$("b", log);
+    const typeAt = (el, k) => { const full = el.dataset.text, n = Math.round(clamp(k) * full.length); el.textContent = full.slice(0, n); el.classList.toggle("done", k >= 1); };
+    document.body.classList.add("is-heron");
+
     const t0 = performance.now();
-    const tick = (now) => {
-      const k = Math.min(1, (now - t0) / total);
-      if (scan) { scan.style.setProperty("--p", `${k * 100}%`); pctEl.textContent = `${Math.round(k * 100)}%`; }
-      infoRows.forEach((r, i) => r.classList.toggle("on", k > .04 + i * .08));
-      logRows.forEach((r, i) => r.classList.toggle("on", k > .1 + i * (.85 / logRows.length)));
-      if (k < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(() => requestAnimationFrame(() => { stage.classList.remove("is-drawing"); requestAnimationFrame(tick); }));
-    const finish = () => {
+    const frame = (now) => {
+      const tt = (now - t0) * SPEED;
+      plan.forEach((s) => { s.q.style.strokeDashoffset = (1 - easeIO(clamp((tt - s.start) / s.dur))).toFixed(4); });
+      const pr = clamp((tt - T0) / DRAW);
+      scan.style.setProperty("--p", `${(pr * 100).toFixed(2)}%`); pctEl.textContent = `${Math.floor(pr * 100)}%`;
+      scan.style.opacity = tt < T0 || tt > T2 ? 0 : 1;
+      titleLines.forEach((el, i) => { const k = easeO(clamp((tt - T0 - 250 - i * 220) / 1000)); el.style.transform = `translateY(${((1 - k) * 105).toFixed(1)}%)`; });
+      info.style.setProperty("--u", `${(clamp((tt - T0 - 400) / 900) * 100).toFixed(1)}%`);
+      types.forEach((el, i) => typeAt(el, (tt - T0 - 400 - i * 560) / 600));
+      logTypes.forEach((el, i) => typeAt(el, (tt - T0 - 2800 - i * 560) / 460));
+      logNums.forEach((el, i) => { el.style.opacity = tt > T0 + 2800 + i * 560 ? 1 : 0; });
+      loader.classList.toggle("is-out", tt > T1);
+      // fascia
+      const o = easeQ(clamp((tt - T2) / OPEN));
+      const yT = scanY - 24 + (frameT - (scanY - 24)) * (tt < T2 ? 0 : o);
+      const yB = scanY + 24 + (frameB - (scanY + 24)) * (tt < T2 ? 0 : o);
+      eT.style.opacity = eB.style.opacity = tt >= T2 ? 1 : 0;
+      eT.style.transform = `translate3d(0, ${yT.toFixed(2)}px, 0)`; eB.style.transform = `translate3d(0, ${yB.toFixed(2)}px, 0)`;
+      const ab = { top: ar.top - hr.top, bottom: ar.top - hr.top + ar.height };
+      topSvg.style.clipPath = tt < T2 ? "inset(50% 0 50% 0)" : `inset(${Math.max(0, yT - ab.top).toFixed(2)}px 0 ${Math.max(0, ab.bottom - yB).toFixed(2)}px 0)`;
+      if (tt < T2 + OPEN) return requestAnimationFrame(frame);
+      // fine: il disegno finito resta, le linee diventano i bordi, arrivano testata e barra
+      art.classList.add("no-tr");
+      topSvg.remove(); art.classList.remove("is-band");
+      paths.forEach((q) => { q.style.transition = ""; q.style.strokeDashoffset = ""; });
       store.sset("ft-drawn", "1");
+      document.body.classList.add("is-framed");
       document.body.classList.remove("is-loading");
-      paths.forEach((p) => { p.style.transitionDelay = ""; p.style.transitionDuration = ""; });
+      requestAnimationFrame(() => requestAnimationFrame(() => art.classList.remove("no-tr")));
+      setTimeout(() => { document.body.classList.remove("is-heron", "is-framed"); }, 900);
       resolve();
     };
-    // fine caricamento (stile Heron): il render si apre come una fascia che parte dalla linea arancio
-    const reveal = () => {
-      const svg = $("svg.draw", stage), layers = $$(".draw__render, .draw__shade", stage);
-      if (seen || !svg || !loader) return finish();
-      const NS = "http://www.w3.org/2000/svg";
-      let defs = $("defs", svg); if (!defs) { defs = document.createElementNS(NS, "defs"); svg.prepend(defs); }
-      const cp = document.createElementNS(NS, "clipPath"); cp.id = "revealClip";
-      const rect = document.createElementNS(NS, "rect"); rect.setAttribute("x", "-50"); rect.setAttribute("width", "1700");
-      cp.appendChild(rect); defs.appendChild(cp);
-      layers.forEach((g) => g.setAttribute("clip-path", "url(#revealClip)"));
-      document.body.classList.add("is-revealing");
-      const hr = $(".hero").getBoundingClientRect(), ar = art.getBoundingClientRect();
-      const top = $(".loader__band--t", loader), bot = $(".loader__band--b", loader);
-      const cy = 760 * .52, scale = ar.height / 760, offY = ar.top - hr.top;
-      const dur = 1100, t1 = performance.now(), ease = (x) => 1 - Math.pow(1 - x, 3);
-      const frame = (now) => {
-        const k = ease(Math.min(1, (now - t1) / dur)), half = k * 760 * .62;
-        rect.setAttribute("y", (cy - half).toFixed(1)); rect.setAttribute("height", (half * 2).toFixed(1));
-        if (top) top.style.transform = `translateY(${(offY + (cy - half) * scale).toFixed(1)}px)`;
-        if (bot) bot.style.transform = `translateY(${(offY + (cy + half) * scale).toFixed(1)}px)`;
-        if (k < 1) return requestAnimationFrame(frame);
-        layers.forEach((g) => g.removeAttribute("clip-path")); cp.remove();
-        document.body.classList.remove("is-revealing");
-        finish();
-      };
-      requestAnimationFrame(frame);
-    };
-    setTimeout(reveal, total + 150);
+    requestAnimationFrame(frame);
   });
 
   /* Gioco: trascina per selezionare un'area e trovare i dettagli */
