@@ -1230,3 +1230,7 @@ body.is-revealing .loader__scan { opacity: 0; transition: opacity .3s; }
 .nav a { transition: color .15s; }
 @media (hover: hover) { .nav a:hover::after { transform: scaleX(0); } .nav a.is-active::after { transform: scaleX(1); } }
 @media (max-width: 900px) { .nav a .nav__px { display: none; } }
+
+/* popup della casa: quadrato con la X sempre su fondo bianco */
+.note__x { background: #fff; }
+.note__x:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
