@@ -1378,3 +1378,8 @@ body.is-loading { touch-action: none; overscroll-behavior: none; }
 
 /* "Salta i progetti" sotto il titolo Lavori */
 .works__head .works__skip { grid-column: 1 / span 6; grid-row: 3; justify-self: start; margin-top: 14px; }
+
+/* "Scorri per esplorare" a pixel: quadratini arancio sopra il testo bianco, fusione "scurisci"
+   (sul bianco diventano arancio, sul fondo scuro restano invisibili) */
+.works__swipe .sw-o { display: none !important; }
+.works__swipe .sw-px { position: absolute; left: 0; top: 0; pointer-events: none; mix-blend-mode: darken; }

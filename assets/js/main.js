@@ -692,6 +692,49 @@
     $$(".step").forEach((el) => stepIO.observe(el));
   }
 
+  /* ---------- "Scorri per esplorare": l'arancio arriva a pixel da sinistra a destra, in loop ---------- */
+  const swipeHint = $(".works__swipe");
+  if (swipeHint && !reduced) {
+    const base = $(".sw", swipeHint);
+    const cv = document.createElement("canvas"); cv.className = "sw-px"; cv.setAttribute("aria-hidden", "true");
+    swipeHint.appendChild(cv);
+    const ctx = cv.getContext("2d"), CELL = 3;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#ff4a1c";
+    let order = [], cols = 0, rows = 0, raf = 0, t0 = 0, running = false;
+    const setup = () => {
+      const r = base.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+      if (!r.width) return false;
+      cv.style.width = `${r.width}px`; cv.style.height = `${r.height}px`;
+      cv.width = Math.ceil(r.width * dpr); cv.height = Math.ceil(r.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(r.width / CELL); rows = Math.ceil(r.height / CELL);
+      const key = Array.from({ length: cols * rows }, (_, i) => (i % cols) / cols + Math.random() * .12);
+      order = Array.from({ length: cols * rows }, (_, i) => i).sort((a, b) => key[a] - key[b]);
+      return true;
+    };
+    // ciclo: 0-1,3 s si accende, 1,3-2 s resta, 2-3 s si spegne (sempre da sinistra), 3-3,4 s pausa
+    const FILL = 1300, HOLD = 700, OUT = 1000, REST = 400, CYCLE = FILL + HOLD + OUT + REST;
+    const draw = (now) => {
+      const t = (now - t0) % CYCLE, N = order.length;
+      let from = 0, to = 0;
+      if (t < FILL) to = Math.round(N * t / FILL);
+      else if (t < FILL + HOLD) to = N;
+      else if (t < FILL + HOLD + OUT) { from = Math.round(N * (t - FILL - HOLD) / OUT); to = N; }
+      ctx.clearRect(0, 0, cols * CELL, rows * CELL);
+      ctx.fillStyle = accent;
+      for (let i = from; i < to; i++) { const c = order[i]; ctx.fillRect((c % cols) * CELL, Math.floor(c / cols) * CELL, CELL, CELL); }
+      raf = requestAnimationFrame(draw);
+    };
+    // gira solo quando la scritta e visibile sullo schermo
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !running) {
+        if (!setup()) return;
+        running = true; t0 = performance.now(); raf = requestAnimationFrame(draw);
+      } else if (!e.isIntersecting && running) { running = false; cancelAnimationFrame(raf); }
+    }).observe(swipeHint);
+    addEventListener("resize", () => { if (running) setup(); });
+  }
+
   /* ---------- Avvio ---------- */
   const arrow = '<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
   const fillSite = () => $$("[data-site]").forEach((el) => {
