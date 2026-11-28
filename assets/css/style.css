@@ -845,3 +845,38 @@ a.foot__b { color: var(--fg); white-space: nowrap; }
 .works__count { display: flex; align-items: baseline; gap: 10px; }
 .works__count .big { display: inline-block; }
 @media (max-width: 768px) { .works__count { display: none; } }
+
+/* ================= Pulsanti: riquadro a contorno + quadrato pieno con freccia ================= */
+.btn, .link-arrow {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: clamp(24px, 3vw, 44px);
+  padding: 7px 7px 7px 22px; min-height: 58px;
+  background: transparent; color: var(--fg); border: 1px solid currentColor;
+  font: 500 14px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; text-decoration: none;
+}
+.btn::before { display: none; }
+.btn:hover { color: var(--fg); }
+.link-arrow { padding-block: 6px; min-height: 52px; font-size: 13px; }
+.link-arrow:hover svg, .btn:hover svg { transform: none; }
+.sq {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px;
+  background: var(--fg); color: var(--bg); transition: background-color .35s var(--ease), color .35s var(--ease);
+}
+.link-arrow .sq { width: 38px; height: 38px; }
+.sq svg { transition: transform .45s var(--ease); }
+.btn:hover .sq, .link-arrow:hover .sq, .card:hover .card__open .sq { background: var(--accent); color: var(--ink); }
+.btn:hover .sq svg, .link-arrow:hover .sq svg, .card:hover .card__open .sq svg { transform: translate(2px, -2px); }
+/* sulle foto dei progetti: riquadro chiaro, quadrato scuro */
+.card__open {
+  display: inline-flex; align-items: center; gap: 22px; padding: 5px 5px 5px 16px;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--ink);
+  font: 500 13px/1 var(--mono); letter-spacing: .1em;
+}
+.card__open .sq { width: 36px; height: 36px; background: var(--ink); color: var(--paper); }
+.contact__cta .btn { min-height: 64px; }
+.contact__cta .btn .sq { width: 50px; height: 50px; }
+@media (max-width: 480px) {
+  .btn { padding: 6px 6px 6px 16px; font-size: 13px; }
+  .card__open { padding: 4px 4px 4px 12px; font-size: 12px; gap: 14px; }
+  .card__open .sq { width: 32px; height: 32px; }
+}
+@media (max-width: 768px) { .contact { padding-bottom: 32px; } }

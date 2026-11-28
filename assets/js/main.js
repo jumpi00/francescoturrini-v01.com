@@ -33,7 +33,7 @@
   const waveMove = (e) => {
     const a = e.currentTarget, chs = a.querySelectorAll(".ch");
     if (!chs.length) return;
-    const btn = a.classList.contains("btn");
+    const btn = false; // tutti i pulsanti ora sono a contorno: stessa macchia grigia dei link
     const em = parseFloat(getComputedStyle(chs[0]).fontSize) * .6;
     chs.forEach((c) => {
       const r = c.getBoundingClientRect();
@@ -253,7 +253,7 @@
         <div class="card__media">
           <span class="card__no">N°${n}</span>
           <img src="${p.cover}" alt="${t("img.alt", { title: L(p.title), place: L(p.place) })}" loading="lazy" decoding="async">
-          <span class="card__open">${t("works.open")} →</span>
+          <span class="card__open"><span>${t("works.open")}</span><i class="sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3.5 12.5l9-9M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></i></span>
         </div>
         <div class="card__meta">
           <h3 class="card__title">${L(p.title)}</h3>
@@ -262,7 +262,7 @@
         </div>
       </a>`;
     }).join("") +
-      `<div class="card card--end"><p class="lead">${t("contact.title")}</p><a class="link-arrow" href="#contact">${t("nav.cta")} ${arrow}</a></div>`;
+      `<div class="card card--end"><p class="lead">${t("contact.title")}</p><a class="link-arrow" href="#contact"><span>${t("nav.cta")}</span><i class="sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3.5 12.5l9-9M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></i></a></div>`;
     filterWorks(active);
     $(".works__count .small") && ($(".works__count .small").textContent = `/ ${String(PROJECTS.length).padStart(2, "0")}`);
   };
