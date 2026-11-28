@@ -95,7 +95,7 @@
       }
     }
     if (document.body.dataset.page === "project") { renderProject(); }
-    document.title = document.body.dataset.page === "project" && current ? `${L(current.title)} — ${SITE.name}` : document.body.dataset.page === "legal" ? `${t("footer.legal")} — ${SITE.name}` : t("meta.title");
+    document.title = document.body.dataset.page === "project" && current ? `${L(current.title)} — ${SITE.name}` : document.body.dataset.page === "legal" ? `${t("footer.legal")} — ${SITE.name}` : document.body.dataset.page === "notfound" ? `404 — ${SITE.name}` : t("meta.title");
     splitAll();
     waveLinks();
     requestAnimationFrame(() => { measureWorks(); onScroll(); });
@@ -559,6 +559,7 @@
   let current = null;
   const renderProject = () => {
     const slug = new URLSearchParams(location.search).get("p");
+    if (slug && !PROJECTS.some((p) => p.slug === slug)) { location.replace("404.html"); return; }   // progetto inesistente
     const i = Math.max(0, PROJECTS.findIndex((p) => p.slug === slug));
     current = PROJECTS[i];
     const p = current, next = PROJECTS[(i + 1) % PROJECTS.length];

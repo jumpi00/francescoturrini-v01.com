@@ -1424,3 +1424,19 @@ body.is-jumping main { opacity: 0; }
 /* "Scorri per esplorare": niente oscillazione del blocco; misuratore invisibile del testo */
 .works__swipe .sw-svg { animation: none !important; transform: none !important; color: inherit; }
 .works__swipe .sw-measure { position: absolute; left: 0; top: 0; visibility: hidden; white-space: nowrap; font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+
+/* ================= 404 ================= */
+.nf { position: relative; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; padding: calc(var(--head-h) + 24px) var(--gut) 40px; }
+.nf__digits { position: absolute; inset: 0; display: flex; justify-content: center; overflow: hidden; pointer-events: none; }
+.nf__track { display: flex; flex-direction: column; align-items: center; will-change: transform; }
+.nf__track span { display: block; font: 600 min(78vh, 92vw)/.82 var(--sora); letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px var(--accent); }
+.nf__center { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 26px; max-width: 760px; }
+.nf__text { margin: 0; font: 500 clamp(26px, 3.4vw, 48px)/1.08 var(--sora); letter-spacing: -.03em; background: var(--bg); padding: 6px 10px; }
+.nf__label { background: var(--bg); padding: 4px 8px; }
+.nf__tick { position: absolute; left: var(--gut); right: var(--gut); height: 8px; z-index: 1; background-image: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 12px); }
+.nf__tick--t { top: calc(var(--head-h) + 14px); } .nf__tick--b { bottom: 18px; }
+.nf__plus { position: absolute; z-index: 1; font: 400 16px/1 var(--mono); color: var(--muted); }
+.nf__plus--tl { left: var(--gut); top: calc(var(--head-h) + 10px); } .nf__plus--tr { right: var(--gut); top: calc(var(--head-h) + 10px); }
+.nf__plus--bl { left: var(--gut); bottom: 14px; } .nf__plus--br { right: var(--gut); bottom: 14px; }
+.nf__code { position: absolute; left: var(--gut); bottom: 36px; margin: 0; z-index: 1; font: 500 11px/1 var(--mono); letter-spacing: .12em; color: var(--muted); }
+@media (max-width: 768px) { .nf__text { font-size: clamp(24px, 7vw, 34px); } .nf__track span { -webkit-text-stroke-width: 1.2px; } }
