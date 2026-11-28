@@ -1326,3 +1326,6 @@ body.is-framed .stage { transition: none; }
 /* caricamento: i testi scritti a macchina non spostano piu nulla */
 .tp-rest { visibility: hidden; }
 .loader__log li b { font-variant-numeric: tabular-nums; display: inline-block; min-width: 3.2ch; }
+
+/* lavori: spazio dopo l'ultimo riquadro, così il suo bordo destro resta visibile */
+.works__track::after { content: ""; flex: 0 0 1px; }
