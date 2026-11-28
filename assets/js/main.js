@@ -371,10 +371,12 @@
     if (seen) document.body.classList.toggle("is-loading", false);
     if (innerWidth <= 768) {
       document.body.classList.remove("is-loading");
+      document.body.classList.add("is-wiping");          // nome e testi arrivano solo a disegno finito
       stage.classList.add("is-wipe");
       stage.classList.remove("is-drawing");
       requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add("is-wiped")));
       store.sset("ft-drawn", "1");
+      setTimeout(() => document.body.classList.remove("is-wiping"), 1500);
       setTimeout(() => { stage.classList.remove("is-wipe", "is-wiped"); resolve(); }, 1700);
       return;
     }

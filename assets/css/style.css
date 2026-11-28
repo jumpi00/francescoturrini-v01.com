@@ -1493,3 +1493,6 @@ body.is-jumping main { opacity: 0; }
 .band img { filter: brightness(.62) !important; }
 .p-hero img { filter: brightness(.58) !important; }
 .band:hover img, .p-hero:hover img { filter: brightness(.7) !important; }
+
+/* mobile: durante il disegno a tendina il blocco con il nome resta nascosto, poi entra */
+body.is-wiping .hero__info { opacity: 0; transform: translateY(14px); }
