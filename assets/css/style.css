@@ -1520,3 +1520,7 @@ body.no-intro .split .ln > span, body.no-intro .fade, body.no-intro [data-reveal
 .card--end { background-color: var(--bg);
   background-image: linear-gradient(color-mix(in srgb, var(--fg) 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--fg) 7%, transparent) 1px, transparent 1px);
   background-size: 24px 24px; background-position: -1px -1px; }
+
+/* pop-up della casa: testo nero sull arancione del sito (contrasto 5,6:1) */
+.note { color: var(--ink); }
+.note__x { border-color: rgba(15,15,14,.5); }
