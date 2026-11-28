@@ -1524,3 +1524,12 @@ body.no-intro .split .ln > span, body.no-intro .fade, body.no-intro [data-reveal
 /* pop-up della casa: testo nero sull arancione del sito (contrasto 5,6:1) */
 .note { color: var(--ink); }
 .note__x { border-color: rgba(15,15,14,.5); }
+
+/* pop-up della casa come riferimento: arancio del sito, testo bianco, più aria sopra, X quadrata bianca con la croce arancio */
+.note { color: #fff; padding: 52px 30px 22px 26px; gap: 10px; }
+.note__code { opacity: .85; }
+.note__x { top: 12px; right: 12px; width: 24px; height: 24px; border: 0; background: #fff; color: var(--accent); font: 600 15px/1 var(--mono); }
+.note__x:hover { background: var(--ink); color: #fff; border: 0; }
+.note { width: clamp(240px, 24vw, 360px); }
+.note__t { font-size: 15px; }
+@media (max-width: 768px) { .note__t { font-size: 13px; } }
