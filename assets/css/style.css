@@ -1128,3 +1128,6 @@ html[lang="it"] [data-l="en"], html[lang="en"] [data-l="it"] { display: none !im
 
 /* pulsanti a riquadro: sempre con il fondo pieno, così sopra la pianta/griglia restano leggibili */
 .btn, .statement__row .link-arrow, .card--end .link-arrow { background-color: var(--bg); }
+
+/* "Scrivimi" del menu solo su mobile (su desktop c'è già il pulsante a destra) */
+@media (min-width: 901px) { .nav a.nav__cta-mobile { display: none !important; } }
