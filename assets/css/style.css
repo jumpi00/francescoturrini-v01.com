@@ -1345,3 +1345,23 @@ body.is-loading { touch-action: none; overscroll-behavior: none; }
 .works__skip:hover svg { transform: translateY(3px); }
 @media (max-width: 1024px) { .works__aside { grid-column: 9 / span 4; } }
 @media (max-width: 768px) { .works__skip { display: none; } }
+
+/* "Scorri per esplorare": riempimento arancio solo con spostamenti (niente ritaglio animato, che su iPhone scatta) */
+.works__swipe { overflow: hidden; }
+.works__swipe .sw--o { position: static; clip-path: none !important; animation: swipeInner 2.4s cubic-bezier(.65, 0, .35, 1) infinite; }
+.works__swipe .sw-o { position: absolute; left: 0; top: 0; overflow: hidden; will-change: transform, opacity; animation: swipeOuter 2.4s cubic-bezier(.65, 0, .35, 1) infinite; }
+.works__swipe .sw--o { display: inline-flex; will-change: transform; }
+@keyframes swipeOuter {
+  0%   { transform: translate3d(-100%, 0, 0); opacity: 1; }
+  55%  { transform: translate3d(0, 0, 0);     opacity: 1; }
+  78%  { transform: translate3d(0, 0, 0);     opacity: 1; }
+  92%  { transform: translate3d(0, 0, 0);     opacity: 0; }
+  100% { transform: translate3d(-100%, 0, 0); opacity: 0; }
+}
+@keyframes swipeInner {
+  0%   { transform: translate3d(100%, 0, 0); }
+  55%  { transform: translate3d(0, 0, 0); }
+  92%  { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(100%, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .works__swipe .sw-o, .works__swipe .sw--o { animation: none; transform: none; } }
