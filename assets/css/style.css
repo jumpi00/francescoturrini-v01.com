@@ -880,3 +880,7 @@ a.foot__b { color: var(--fg); white-space: nowrap; }
   .card__open .sq { width: 32px; height: 32px; }
 }
 @media (max-width: 768px) { .contact { padding-bottom: 32px; } }
+
+/* freccia sempre al centro del quadrato (anche al passaggio) */
+.sq svg { display: block; }
+.btn:hover .sq svg, .link-arrow:hover .sq svg, .card:hover .card__open .sq svg { transform: none; }
