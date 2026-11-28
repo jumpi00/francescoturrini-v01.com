@@ -1002,3 +1002,13 @@ a.foot__b { color: var(--fg); white-space: nowrap; }
 
 /* contatti: pulsante centrato sotto il testo (niente piu foto sparse) */
 .contact__cta { align-self: center !important; grid-column: auto; }
+
+/* footer tutto nero, TURRINI in basso, riga legale */
+.foot { background: var(--ink); color: var(--paper); --fg: var(--paper); --bg: var(--ink); --muted: #a3a29c; --line: rgba(248, 247, 244, .22); }
+.foot__wordbox { align-items: flex-end; padding-bottom: 18px; }
+.foot__plus::before, .foot__plus::after { background: var(--paper); }
+.foot__word { -webkit-text-stroke-color: var(--paper); }
+.foot__legal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 14px 2px 0; font: 500 10px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.foot__legal a { color: var(--paper); text-decoration: none; }
+.foot__legal-r { margin-left: auto; }
+@media (max-width: 480px) { .foot__legal { gap: 10px 18px; } .foot__legal-r { margin-left: 0; flex-basis: 100%; } }
