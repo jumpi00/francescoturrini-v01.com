@@ -1391,3 +1391,7 @@ body.is-loading { touch-action: none; overscroll-behavior: none; }
   .works__head .works__skip { grid-column: 1 / span 6; grid-row: 3; align-self: last baseline; margin-top: 18px; }
 }
 @media (min-width: 769px) { .works__head .works__skip { position: relative; top: 3px; } }
+
+/* salto diretto: dissolvenza breve della pagina */
+main { transition: opacity .18s var(--ease); }
+body.is-jumping main { opacity: 0; }

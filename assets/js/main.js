@@ -735,6 +735,23 @@
     addEventListener("resize", () => { if (running) setup(); });
   }
 
+  /* ---------- "Salta i progetti": salto diretto a Profilo, senza attraversare lo scorrimento orizzontale ---------- */
+  $$(".works__skip").forEach((a) => a.addEventListener("click", (e) => {
+    const target = $(a.getAttribute("href"));
+    if (!target) return;
+    e.preventDefault();
+    const go = () => {
+      const html = document.documentElement, prev = html.style.scrollBehavior;
+      html.style.scrollBehavior = "auto";
+      scrollTo(0, target.getBoundingClientRect().top + scrollY);
+      html.style.scrollBehavior = prev;
+      history.replaceState(null, "", a.getAttribute("href"));
+    };
+    if (reduced) return go();
+    document.body.classList.add("is-jumping");          // breve dissolvenza per non avere uno stacco netto
+    setTimeout(() => { go(); requestAnimationFrame(() => document.body.classList.remove("is-jumping")); }, 180);
+  }));
+
   /* ---------- Avvio ---------- */
   const arrow = '<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
   const fillSite = () => $$("[data-site]").forEach((el) => {
