@@ -606,14 +606,18 @@
         cv.width = Math.ceil(r.width * dpr); cv.height = Math.ceil(r.height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         cols = Math.ceil(r.width / CELL); rows = Math.ceil(r.height / CELL);
-        order = Array.from({ length: cols * rows }, (_, i) => i);
-        for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+        // ordine da sinistra a destra: colonna + un po' di casualità (resta "a pixel" ma avanza come un fronte)
+        const key = Array.from({ length: cols * rows }, (_, i) => (i % cols) / cols + Math.random() * .28);
+        order = Array.from({ length: cols * rows }, (_, i) => i).sort((x, y) => key[x] - key[y]);
       };
+      let leaving = false;
       const draw = () => {
         ctx.clearRect(0, 0, cols * CELL, rows * CELL);
         ctx.fillStyle = color;
-        const n = Math.round(p * order.length);
-        for (let i = 0; i < n; i++) { const c = order[i]; ctx.fillRect((c % cols) * CELL, Math.floor(c / cols) * CELL, CELL, CELL); }
+        const N = order.length, n = Math.round(p * N);
+        // entrando si accendono da sinistra; uscendo si spengono sempre da sinistra
+        const from = leaving ? N - n : 0, to = leaving ? N : n;
+        for (let i = from; i < to; i++) { const c = order[i]; ctx.fillRect((c % cols) * CELL, Math.floor(c / cols) * CELL, CELL, CELL); }
         a.classList.toggle("is-px", p > .55);
       };
       const loop = (now) => {
@@ -625,9 +629,9 @@
       a.addEventListener("pointerenter", () => {
         if (!order.length) setup();
         color = getComputedStyle(document.body).getPropertyValue("--fg").trim() || color;
-        target = 1; if (!raf) raf = requestAnimationFrame(loop);
+        leaving = false; target = 1; if (!raf) raf = requestAnimationFrame(loop);
       });
-      a.addEventListener("pointerleave", () => { target = 0; if (!raf) raf = requestAnimationFrame(loop); });
+      a.addEventListener("pointerleave", () => { leaving = true; target = 0; if (!raf) raf = requestAnimationFrame(loop); });
       addEventListener("resize", () => { order = []; });
     });
   }
