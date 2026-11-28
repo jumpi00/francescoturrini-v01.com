@@ -1140,3 +1140,45 @@ html[lang="it"] [data-l="en"], html[lang="en"] [data-l="it"] { display: none !im
 
 /* carriera: banda nera al passaggio a tutta larghezza (fino ai bordi della pagina), testo allineato alla griglia */
 .career__item::before { left: calc(var(--gut) * -1); right: calc(var(--gut) * -1); }
+
+/* ================= Metodo a schede (stile Heron): etichetta, disegno isometrico, titolo ================= */
+.method__grid { border-left: 1px solid var(--line); }
+.step { padding: 0; gap: 0; justify-content: flex-start; min-height: 0; }
+.step::after { display: none; }
+.step__head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px dashed var(--line); font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.step__k { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); }
+.step__k::before { content: ""; width: 7px; height: 7px; background: var(--accent); transform: scale(0); transition: transform .35s var(--ease); }
+.step:hover .step__k::before { transform: scale(1); }
+.step__n { font-size: 11px; color: var(--muted); }
+.step__art { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; border-bottom: 1px dashed var(--line); overflow: hidden; }
+.step__art::before { content: ""; position: absolute; inset: 14px; opacity: 0; transition: opacity .5s var(--ease);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 26px 26px; background-position: center; }
+.step:hover .step__art::before { opacity: .6; }
+.step__plus { position: absolute; width: 11px; height: 11px; opacity: 0; transition: opacity .4s; }
+.step__plus::before, .step__plus::after { content: ""; position: absolute; background: var(--fg); }
+.step__plus::before { left: 5px; top: 0; width: 1px; height: 11px; } .step__plus::after { top: 5px; left: 0; width: 11px; height: 1px; }
+.step__plus.tl { left: 10px; top: 10px; } .step__plus.tr { right: 10px; top: 10px; } .step__plus.bl { left: 10px; bottom: 10px; } .step__plus.br { right: 10px; bottom: 10px; }
+.step:hover .step__plus { opacity: .7; }
+.step__iso { position: relative; width: min(72%, 240px); height: auto; overflow: visible; }
+.step__iso path { fill: none; stroke: var(--fg); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: square; opacity: .75; }
+.step__iso .h { stroke-dasharray: 4 4; opacity: .45; }
+.step__iso .a { stroke: var(--accent); opacity: 1; }
+.step__iso .v { stroke-dasharray: 1; stroke-dashoffset: 0; }
+/* al passaggio il disegno si ricostruisce linea per linea */
+.step:hover .step__iso .v { animation: isoBuild .7s var(--ease) both; animation-delay: calc(var(--i) * 45ms); }
+.step:hover .step__iso .h { animation: isoFade .5s var(--ease) both; animation-delay: calc(var(--i) * 45ms); }
+@keyframes isoBuild { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes isoFade { from { opacity: 0; } }
+.step__body { padding: 22px 20px 26px; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; flex: 1; min-height: clamp(180px, 16vw, 240px); }
+.step__t { font: 600 clamp(22px, 2vw, 32px)/1.02 var(--sora); letter-spacing: -.03em; text-transform: uppercase; }
+.step__d { font-size: 15px; line-height: 1.5; }
+@media (max-width: 768px) { .step__body { min-height: 0; } .step__art { aspect-ratio: 16 / 10; } }
+@media (prefers-reduced-motion: reduce) { .step:hover .step__iso path { animation: none; } }
+
+/* ================= Footer: TURRINI si colora al passaggio ================= */
+.foot__wordbox .foot__word {
+  background-image: linear-gradient(var(--accent), var(--accent)); background-repeat: no-repeat; background-size: 0% 100%; background-position: left;
+  -webkit-background-clip: text; background-clip: text; transition: background-size 1s var(--ease), -webkit-text-stroke-color .6s;
+}
+.foot__wordbox:hover .foot__word { background-size: 100% 100%; -webkit-text-stroke-color: var(--accent); }
+.step__iso path { vector-effect: none; stroke-width: 1.1; }
