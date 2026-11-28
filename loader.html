@@ -38,7 +38,13 @@
     .L-pct { position: absolute; left: var(--gut); font: 500 11px/1 var(--mono); letter-spacing: .08em; color: var(--accent); font-variant-numeric: tabular-nums; }
     .L-scan, .L-pct { transition: opacity .35s; }
     /* le due linee della fascia, che diventano i bordi della pagina */
-    .L-edge { position: absolute; left: 0; right: 0; height: 1px; background: var(--accent); opacity: 0; transition: background-color .5s var(--ease); }
+    .L-edge { position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--accent); opacity: 0; will-change: transform; transition: background-color .5s var(--ease), height .5s var(--ease); }
+    .L.is-frame .L-edge { height: 1px; }
+    /* due copie del disegno una sopra l'altra: sotto le linee che si disegnano, sopra il render finito scoperto a fascia */
+    .L-stage > svg.draw { grid-area: 1 / 1; }
+    .draw--base .draw__render, .draw--base .draw__shade { display: none; }
+    .L .draw--top .draw__lines path { stroke-dashoffset: 0 !important; }
+    .draw--top { will-change: clip-path; background: var(--bg); }
     .L.is-frame .L-edge { background: var(--line); }
     /* titolo in basso a sinistra: righe che salgono da una maschera */
     .L-title { position: absolute; left: var(--gut); bottom: 28px; margin: 0; font: 600 clamp(22px, 2.1vw, 36px)/1.02 var(--sora); letter-spacing: -.03em; text-transform: uppercase; }
@@ -145,20 +151,22 @@
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
     const easeIO = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     const easeO = (x) => 1 - Math.pow(1 - x, 3);
+    const easeQ = (x) => 1 - Math.pow(1 - x, 4);   // apertura: parte subito e frena dolcemente
 
     // tempi (ms) ricavati dal video
     const T0 = 900;            // pagina vuota
     const DRAW = 7500;         // da 0% a 100%
     const T1 = T0 + DRAW;      // 100%
     const T2 = T1 + 200;       // apertura della fascia
-    const OPEN = 650;          // durata apertura
+    const OPEN = 900;          // durata apertura (≈0,5 s reali)
     const T3 = T2 + OPEN + 150; // testata e barra
 
-    // clip del render (fascia)
-    let defs = $("defs", svg); if (!defs) { defs = document.createElementNS(NS, "defs"); svg.prepend(defs); }
-    const cp = document.createElementNS(NS, "clipPath"); cp.id = "bandClip";
-    const rect = document.createElementNS(NS, "rect"); rect.setAttribute("x", "-200"); rect.setAttribute("width", "2000");
-    cp.appendChild(rect); defs.appendChild(cp);
+    // fascia: una copia del disegno finito (con il render) sopra quello in costruzione,
+    // scoperta con un ritaglio CSS: il browser non ricalcola la grana a ogni fotogramma, quindi è fluido
+    const topSvg = svg.cloneNode(true);
+    topSvg.classList.add("draw--top");
+    svg.classList.add("draw--base");
+    svg.after(topSvg);
 
     // registro
     logBox.innerHTML = LOG.map((t, i) => `<div><b>${String(i + 1).padStart(3, "0")}</b><span class="L-type" data-text="${t}"></span></div>`).join("");
@@ -208,14 +216,15 @@
       $$(".L-log b").forEach((b, i) => { b.style.opacity = t > T0 + 2800 + i * 560 ? 1 : 0; });
       L.classList.toggle("is-out", t > T1);
       // fascia che si apre dalla linea arancio verso i bordi della pagina
-      const o = easeIO(clamp((t - T2) / OPEN));
-      const yT = t < T2 ? geo.scanY - 30 : geo.scanY - 30 + (geo.frameT - (geo.scanY - 30)) * o;
-      const yB = t < T2 ? geo.scanY + 30 : geo.scanY + 30 + (geo.frameB - (geo.scanY + 30)) * o;
+      const o = easeQ(clamp((t - T2) / OPEN));
+      const yT = t < T2 ? geo.scanY - 24 : geo.scanY - 24 + (geo.frameT - (geo.scanY - 24)) * o;
+      const yB = t < T2 ? geo.scanY + 24 : geo.scanY + 24 + (geo.frameB - (geo.scanY + 24)) * o;
       const vis = t >= T2 ? 1 : 0;
       eT.style.opacity = eB.style.opacity = vis;
-      eT.style.transform = `translateY(${yT}px)`; eB.style.transform = `translateY(${yB}px)`;
-      rect.setAttribute("y", t < T2 ? "-9999" : ((yT - geo.top) / geo.k).toFixed(1));
-      rect.setAttribute("height", t < T2 ? "0" : ((yB - yT) / geo.k).toFixed(1));
+      eT.style.transform = `translate3d(0, ${yT.toFixed(2)}px, 0)`; eB.style.transform = `translate3d(0, ${yB.toFixed(2)}px, 0)`;
+      if (t < T2) topSvg.style.clipPath = "inset(50% 0 50% 0)";
+      else if (o >= 1) topSvg.style.clipPath = "none";
+      else topSvg.style.clipPath = `inset(${Math.max(0, yT - geo.top).toFixed(2)}px 0 ${Math.max(0, geo.top + geo.h - yB).toFixed(2)}px 0)`;
       // fine: le linee diventano i bordi, poi arrivano testata e barra
       L.classList.toggle("is-frame", t > T2 + OPEN + 100);
       L.classList.toggle("is-end", t > T2 + OPEN);
@@ -229,7 +238,7 @@
     const play = () => {
       cancelAnimationFrame(raf);
       L.classList.remove("is-done", "is-out", "is-frame", "is-end", "is-bar");
-      layers.forEach((g) => g.setAttribute("clip-path", "url(#bandClip)"));
+      topSvg.style.clipPath = "inset(50% 0 50% 0)";
       measure(); prepare();
       t0 = performance.now(); raf = requestAnimationFrame(frame);
     };
