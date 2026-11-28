@@ -656,6 +656,14 @@
     });
   }
 
+  /* ---------- Metodo: senza mouse i disegni si costruiscono quando entrano nello schermo ---------- */
+  if (!finePointer) {
+    const stepIO = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("is-build"); stepIO.unobserve(e.target); }
+    }), { threshold: .45 });
+    $$(".step").forEach((el) => stepIO.observe(el));
+  }
+
   /* ---------- Avvio ---------- */
   const arrow = '<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
   const fillSite = () => $$("[data-site]").forEach((el) => {

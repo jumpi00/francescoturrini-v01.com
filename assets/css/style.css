@@ -1271,3 +1271,47 @@ body.is-framed .loader { transition: none; }
 .head__cta { transition: opacity .5s var(--ease); }
 body.is-loading .head__cta { opacity: 0; }
 body.is-framed .stage { transition: none; }
+
+/* ================= Modifiche mobile 28/11 ================= */
+/* "Scorri per esplorare": una copia arancio si scopre da sinistra a destra, in loop */
+.works__swipe { position: relative; }
+.works__swipe .sw { display: inline-flex; align-items: center; gap: 12px; }
+.works__swipe .sw svg { animation: none; color: inherit; }
+.works__swipe .sw--o { position: absolute; left: 0; top: 0; color: var(--accent); clip-path: inset(0 100% 0 0); animation: swipeFill 2.2s var(--ease) infinite; }
+.works__swipe .sw--o svg { color: var(--accent); }
+@keyframes swipeFill {
+  0% { clip-path: inset(0 100% 0 0); opacity: 1; }
+  65% { clip-path: inset(0 0 0 0); opacity: 1; }
+  85% { clip-path: inset(0 0 0 0); opacity: 0; }
+  100% { clip-path: inset(0 100% 0 0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .works__swipe .sw--o { animation: none; clip-path: none; } }
+
+/* Metodo: costruzione del disegno anche allo scroll (dispositivi senza mouse) */
+.step.is-build .step__iso .v { animation: isoBuild .8s var(--ease) both; animation-delay: calc(var(--i) * 50ms); }
+.step.is-build .step__iso .h { animation: isoFade .6s var(--ease) both; animation-delay: calc(var(--i) * 50ms); }
+.step.is-build .step__art::before { opacity: .5; }
+.step.is-build .step__plus { opacity: .7; }
+.step.is-build .step__k::before { transform: scale(1); }
+
+@media (max-width: 768px) {
+  /* Contatti alta esattamente quanto lo schermo (svh = altezza con le barre del browser visibili) */
+  .contact__stick { height: 100vh; height: 100svh; min-height: 0 !important; padding: calc(var(--head-h) + 8px) var(--gut) 20px; }
+  .contact__title { font-size: clamp(34px, 10vw, 52px); }
+  /* senza mouse: reticolo e pianta sempre visibili dietro, sfumati verso i bordi */
+  .contact__board { opacity: .55; -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 50%, #000 30%, transparent 100%); mask-image: radial-gradient(ellipse 75% 60% at 50% 50%, #000 30%, transparent 100%); }
+  .contact__plan { width: 150vw; }
+
+  /* Footer alto quanto lo schermo, senza il menu (c'e gia in alto) */
+  .foot__cell--menu { display: none !important; }
+  .foot { height: 100vh; height: 100svh; min-height: 0; padding-block: 10px; }
+  .foot__cell { padding: 10px 14px 12px; gap: 4px; }
+  .foot__claim { font-size: 17px; }
+  .foot__k { margin-bottom: 4px; }
+  .foot__k--2 { margin-top: 8px; }
+  .foot__cell a { font-size: 14px; }
+  .foot__wordbox { flex: 1 1 0; min-height: 0; padding-block: 10px 6px; }
+  .foot__wordbox .foot__word { font-size: 19vw; }
+  .foot__b { padding: 9px 12px; }
+  .foot__legal > * { padding: 9px 12px; }
+}
