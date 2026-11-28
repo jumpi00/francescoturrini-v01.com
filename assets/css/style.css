@@ -1210,3 +1210,7 @@ html[lang="it"] [data-l="en"], html[lang="en"] [data-l="it"] { display: none !im
 
 /* un po' meno vuoto tra Metodo e Contatti */
 @media (min-width: 769px) { .contact__stick { min-height: 80vh; min-height: 80svh; } }
+
+/* Contatti di nuovo alta esattamente quanto lo schermo */
+.contact__stick, .finale .contact .contact__stick { min-height: 100vh; min-height: 100svh; }
+@media (min-width: 769px) { .contact__stick { min-height: 100vh; min-height: 100svh; } }
