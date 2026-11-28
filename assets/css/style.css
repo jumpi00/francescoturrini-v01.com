@@ -1543,3 +1543,10 @@ body.no-intro .split .ln > span, body.no-intro .fade, body.no-intro [data-reveal
 
 /* il rettangolo di selezione resta visibile ma non blocca i clic sui punti e sui pop-up */
 .stage .select { pointer-events: none; }
+
+/* card "Hai un progetto in mente?": griglia di punti al posto dei quadretti; "space" distribuisce i punti
+   in modo che il primo e l'ultimo cadano a uguale distanza dai bordi, senza nulla di tagliato */
+.card--end {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--fg) 28%, transparent) 1px, transparent 1.6px);
+  background-size: 22px 22px; background-repeat: space; background-position: 0 0; background-origin: padding-box;
+}
