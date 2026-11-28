@@ -1479,3 +1479,11 @@ body.is-jumping main { opacity: 0; }
 
 /* "Scorri per esplorare" solo da mobile */
 @media (min-width: 769px) { .works__swipe { display: none !important; } }
+
+/* ================= 404 v02: fondo arancione ================= */
+.nf--orange { background: var(--accent); --bg: var(--accent); --fg: var(--ink); --muted: rgba(15, 15, 14, .72); --line: rgba(15, 15, 14, .38); color: var(--ink); }
+.nf--orange .nf__track span { -webkit-text-stroke-color: var(--paper); }
+.nf--orange .nf__digits--grey .nf__track span { -webkit-text-stroke-color: var(--ink); }
+.nf--orange .nf__label, .nf--orange .nf__text { background: var(--accent); }
+.nf--orange .nf__plus::before, .nf--orange .nf__plus::after { background: var(--ink); }
+.nf--orange .btn:hover .sq { background: var(--paper); color: var(--ink); }
