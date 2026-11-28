@@ -1540,3 +1540,6 @@ body.no-intro .split .ln > span, body.no-intro .fade, body.no-intro [data-reveal
   .note__t { font-size: 12px; line-height: 1.35; }
   .note__x { top: 9px; right: 9px; width: 20px; height: 20px; font-size: 13px; }
 }
+
+/* il rettangolo di selezione resta visibile ma non blocca i clic sui punti e sui pop-up */
+.stage .select { pointer-events: none; }

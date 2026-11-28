@@ -544,11 +544,20 @@
     }));
     $$(".note__x", stage).forEach((x) => x.addEventListener("click", (e) => { e.stopPropagation(); openNote(x.parentElement.dataset.note, false); }));
 
-    let start0 = null;
+    /* selezione a trascinamento: segue il rettangolo dal vivo (dentro = aperto, fuori = chiuso),
+       e a fine trascinamento il rettangolo resta dov'e; un clic sul disegno lo toglie e chiude cio che aveva aperto */
+    let start0 = null, moved = false;
+    const byDrag = new Set();
+    const isOpen = (n) => $(`.note[data-note="${n}"]`, stage).classList.contains("is-open");
+    const clearSel = () => {
+      sel.classList.remove("is-on");
+      byDrag.forEach((n) => { if (isOpen(n)) openNote(n, false); });
+      byDrag.clear();
+    };
     art.addEventListener("pointerdown", (e) => {
       if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest(".spot, .note")) return;
       const r = art.getBoundingClientRect();
-      start0 = { x: e.clientX - r.left, y: e.clientY - r.top };
+      start0 = { x: e.clientX - r.left, y: e.clientY - r.top }; moved = false;
       art.setPointerCapture(e.pointerId);
       stage.classList.add("is-dragging");
     });
@@ -556,18 +565,22 @@
       if (!start0) return;
       const r = art.getBoundingClientRect();
       const x = Math.max(0, Math.min(r.width, e.clientX - r.left)), y = Math.max(0, Math.min(r.height, e.clientY - r.top));
+      if (!moved && Math.hypot(x - start0.x, y - start0.y) < 6) return;     // un clic non e un trascinamento
+      if (!moved) { moved = true; clearSel(); }                              // nuova selezione: via la precedente
       Object.assign(sel.style, { left: `${Math.min(x, start0.x)}px`, top: `${Math.min(y, start0.y)}px`, width: `${Math.abs(x - start0.x)}px`, height: `${Math.abs(y - start0.y)}px` });
       sel.classList.add("is-on");
       const sr = sel.getBoundingClientRect();
       spots.forEach((sp) => {
-        const bb = sp.getBoundingClientRect(), cx = bb.left + bb.width / 2, cy = bb.top + bb.height / 2;
-        if (cx > sr.left && cx < sr.right && cy > sr.top && cy < sr.bottom) openNote(sp.dataset.spot, true);
+        const n = sp.dataset.spot, bb = sp.getBoundingClientRect(), cx = bb.left + bb.width / 2, cy = bb.top + bb.height / 2;
+        const inside = cx > sr.left && cx < sr.right && cy > sr.top && cy < sr.bottom;
+        if (inside && !isOpen(n)) { openNote(n, true); byDrag.add(n); }
+        else if (!inside && byDrag.has(n)) { if (isOpen(n)) openNote(n, false); byDrag.delete(n); }
       });
     });
     const end = () => {
       if (!start0) return;
       start0 = null; stage.classList.remove("is-dragging");
-      setTimeout(() => sel.classList.remove("is-on"), 450);
+      if (!moved) clearSel();                                                // clic sul disegno: toglie la selezione
     };
     art.addEventListener("pointerup", end);
     art.addEventListener("pointercancel", end);
