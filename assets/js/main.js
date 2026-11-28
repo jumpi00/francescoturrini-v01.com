@@ -580,7 +580,8 @@
     const end = () => {
       if (!start0) return;
       start0 = null; stage.classList.remove("is-dragging");
-      if (!moved) clearSel();                                                // clic sul disegno: toglie la selezione
+      if (!moved) clearSel();                                                // clic sul disegno: chiude ciò che il trascinamento aveva aperto
+      else setTimeout(() => sel.classList.remove("is-on"), 250);             // a fine trascinamento il rettangolo sparisce, i pop-up restano aperti
     };
     art.addEventListener("pointerup", end);
     art.addEventListener("pointercancel", end);
