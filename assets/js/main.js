@@ -202,6 +202,41 @@
   sections.forEach((s) => navIO.observe(s));
 
   /* ---------- Puntatore: croce + coordinate, segue il mouse senza ritardo ---------- */
+  /* ---------- Scia del cursore: linea rossa ad angoli retti che segue il mouse ---------- */
+  let trailAdd = () => {};
+  if (finePointer && !reduced) {
+    const cv = document.createElement("canvas");
+    cv.className = "trail"; cv.setAttribute("aria-hidden", "true");
+    document.body.appendChild(cv);
+    const ctx = cv.getContext("2d");
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#ff4a1c";
+    let pts = [], raf = 0, dpr = 1;
+    const size = () => { dpr = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
+    size(); addEventListener("resize", size);
+    const LIFE = 520, STEP = 16;           // durata della scia (ms) e passo minimo tra due vertici (px)
+    trailAdd = (x, y) => {
+      const now = performance.now(), last = pts[pts.length - 1];
+      if (last && Math.abs(x - last.x) + Math.abs(y - last.y) < STEP) return;
+      // spezzata ortogonale: prima in orizzontale, poi in verticale (angoli netti, come una linea a squadra)
+      if (last) pts.push({ x, y: last.y, t: now });
+      pts.push({ x, y, t: now });
+      if (!raf) raf = requestAnimationFrame(draw);
+    };
+    const draw = () => {
+      const now = performance.now();
+      pts = pts.filter((p) => now - p.t < LIFE);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      ctx.strokeStyle = accent; ctx.lineWidth = 1.5; ctx.lineJoin = "miter"; ctx.lineCap = "butt";
+      for (let i = 1; i < pts.length; i++) {
+        ctx.globalAlpha = Math.max(0, 1 - (now - pts[i].t) / LIFE);
+        ctx.beginPath(); ctx.moveTo(pts[i - 1].x, pts[i - 1].y); ctx.lineTo(pts[i].x, pts[i].y); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      raf = pts.length > 1 ? requestAnimationFrame(draw) : (ctx.clearRect(0, 0, innerWidth, innerHeight), 0);
+    };
+  }
+
   const pointer = $(".pointer");
   if (pointer && finePointer && !reduced) {
     const coord = $(".pointer__coord", pointer);
@@ -210,6 +245,8 @@
       pointer.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
       coord.textContent = `X:${Math.round(e.clientX)}PX\nY:${Math.round(e.clientY + scrollY)}PX`;
       pointer.classList.add("is-on");
+      pointer.classList.toggle("no-coord", !!(e.target.closest && e.target.closest(".contact")));   // in Contatti niente coordinate
+      trailAdd(e.clientX, e.clientY);
     }, { passive: true });
     document.documentElement.addEventListener("mouseleave", () => pointer.classList.remove("is-on"));
     document.addEventListener("pointerover", (e) => {

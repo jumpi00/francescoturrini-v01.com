@@ -1116,3 +1116,12 @@ html[lang="it"] [data-l="en"], html[lang="en"] [data-l="it"] { display: none !im
 .finale .contact, .contact { height: auto; }
 .contact__stick { position: relative; min-height: 100vh; min-height: 100svh; height: auto; }
 .contact__center { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+
+/* pianta piu chiara: opacita sul gruppo, cosi dove i muri si incontrano non si scuriscono */
+.pl-walls { opacity: .3; }
+.pl-walls rect { opacity: 1; }
+.pl-thin { opacity: .4; }
+/* niente coordinate accanto al cursore in Contatti */
+.pointer.no-coord .pointer__coord { display: none; }
+/* scia del cursore */
+.trail { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 89; }
