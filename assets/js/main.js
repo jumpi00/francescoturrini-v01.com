@@ -359,7 +359,10 @@
   addEventListener("load", fitArt);
   if (document.fonts) document.fonts.ready.then(fitArt);
   const runDrawing = () => new Promise((resolve) => {
-    const seen = store.sget("ft-drawn");
+    // il caricamento completo parte a ogni apertura della home;
+    // si salta solo tornando indietro dal browser o aprendo un link a una sezione (es. #contact)
+    const navType = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0] || {}).type;
+    const seen = !!location.hash || navType === "back_forward";
     if (!stage || reduced) {
       document.body.classList.toggle("is-loading", false);
       if (stage) stage.classList.toggle("is-drawing", false);
