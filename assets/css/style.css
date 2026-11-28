@@ -836,3 +836,12 @@ a.foot__b { color: var(--fg); white-space: nowrap; }
 
 /* meno vuoto tra numeri e Lavori: lo spazio lo dà già il margine sotto l'header della sezione fissata */
 @media (min-width: 769px) { .stats { padding-bottom: 0; } }
+
+/* pulsante "Apri il progetto" più grande */
+.card__open { right: 16px; bottom: 16px; padding: 15px 20px; font-size: 13px; letter-spacing: .14em; }
+@media (max-width: 480px) { .card__open { right: 12px; bottom: 12px; padding: 13px 16px; font-size: 12px; } }
+
+/* contatore progetti: 05 / 06 affiancati sulla stessa linea di base */
+.works__count { display: flex; align-items: baseline; gap: 10px; }
+.works__count .big { display: inline-block; }
+@media (max-width: 768px) { .works__count { display: none; } }
