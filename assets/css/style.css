@@ -1454,3 +1454,13 @@ body.is-jumping main { opacity: 0; }
 
 /* 404: filtro per la deformazione delle cifre */
 .nf__fx { position: absolute; width: 0; height: 0; }
+
+/* 404: le colonne laterali grandi come la centrale; strato grigio scoperto attorno al cursore (come i link) */
+.nf__col--l, .nf__col--r { width: auto; }
+.nf__col--l .nf__track span, .nf__col--r .nf__track span { font-size: min(78vh, 92vw); -webkit-text-stroke-width: 1.5px; opacity: 1; }
+.nf__digits--grey { z-index: 0; --cx: -999px; --cy: -999px; --cr: 0px;
+  -webkit-mask-image: radial-gradient(circle var(--cr) at var(--cx) var(--cy), #000 45%, transparent 100%);
+          mask-image: radial-gradient(circle var(--cr) at var(--cx) var(--cy), #000 45%, transparent 100%); }
+.nf__digits--grey .nf__track span { -webkit-text-stroke-color: var(--muted); }
+@media (max-width: 768px) { .nf__col--l .nf__track span, .nf__col--r .nf__track span { font-size: min(78vh, 92vw); opacity: 1; -webkit-text-stroke-width: 1.2px; } .nf__digits--grey { display: none; } }
+@media (max-width: 768px) { .nf__col--l, .nf__col--r { display: none; } .nf__digits { justify-content: center; } }
