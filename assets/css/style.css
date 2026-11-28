@@ -979,3 +979,9 @@ a.foot__b { color: var(--fg); white-space: nowrap; }
 
 /* celle "Scopri i progetti" e "Scrivimi": al passaggio fondo arancio, testo e freccia bianchi */
 .hero__cell--cta:hover, .head__cta:hover { background: var(--accent); color: #fff; }
+
+/* "Scopri i progetti" più compatto (resta su una riga) */
+.hero__bar { grid-template-columns: minmax(0, 5.6fr) minmax(0, 4fr) minmax(0, 2fr); }
+@media (max-width: 1280px) { .hero__bar { grid-template-columns: minmax(0, 4.8fr) minmax(0, 4.2fr) minmax(0, 2fr); } }
+@media (max-width: 1024px) { .hero__bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 768px) { .hero__bar { grid-template-columns: 1fr; } }
