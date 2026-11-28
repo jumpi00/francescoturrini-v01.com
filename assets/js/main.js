@@ -707,9 +707,10 @@
       uid++;
       svg.innerHTML = "";
       const mk = (tag, attrs, parent = svg) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); parent.appendChild(el); return el; };
-      // misura del testo
-      const probe = mk("text", { x: 0, y: BASE, class: "sw-t" }); probe.textContent = label;
-      const L = Math.ceil(probe.getComputedTextLength()); probe.remove();
+      // misura del testo come testo HTML (stesso font e spaziatura): su iPhone la misura SVG ignora la spaziatura tra lettere
+      const probe = document.createElement("span"); probe.className = "sw-measure"; probe.textContent = label;
+      swipeHint.appendChild(probe);
+      const L = Math.ceil(probe.getBoundingClientRect().width) + 2; probe.remove();
       const W = L + 12 + 34;
       svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       const defs = mk("defs", {});
@@ -746,7 +747,13 @@
       for (let i = 0; i < N; i++) set(order[i], i >= from && i < to ? 1 : 0);
       raf = requestAnimationFrame(draw);
     };
-    const start = () => { build(); running = true; t0 = performance.now(); raf = requestAnimationFrame(draw); };
+    const start = () => {
+      running = true;
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {   // misura solo con il font caricato
+        if (!running) return;
+        build(); t0 = performance.now(); raf = requestAnimationFrame(draw);
+      });
+    };
     new IntersectionObserver(([e]) => {
       if (e.isIntersecting && !running) start();
       else if (!e.isIntersecting && running) { running = false; cancelAnimationFrame(raf); }

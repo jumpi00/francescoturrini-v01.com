@@ -1420,3 +1420,7 @@ body.is-jumping main { opacity: 0; }
 .works__swipe .sw-t { font: 500 12px/1 var(--mono); letter-spacing: .12em; fill: currentColor; }
 .works__swipe .sw-w { color: var(--fg); }
 .works__swipe .sw-a { color: var(--accent); }
+
+/* "Scorri per esplorare": niente oscillazione del blocco; misuratore invisibile del testo */
+.works__swipe .sw-svg { animation: none !important; transform: none !important; color: inherit; }
+.works__swipe .sw-measure { position: absolute; left: 0; top: 0; visibility: hidden; white-space: nowrap; font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
