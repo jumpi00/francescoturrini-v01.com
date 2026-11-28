@@ -692,27 +692,24 @@
     $$(".step").forEach((el) => stepIO.observe(el));
   }
 
-  /* ---------- "Scorri per esplorare": l'arancio arriva a pixel da sinistra a destra, in loop ---------- */
+  /* ---------- "Scorri per esplorare": si colorano solo le lettere, a pixel, da sinistra a destra, in loop ----------
+     sopra il testo bianco c'e la stessa scritta arancio; i quadratini fanno da maschera e la scoprono */
   const swipeHint = $(".works__swipe");
   if (swipeHint && !reduced) {
-    const base = $(".sw", swipeHint);
-    const cv = document.createElement("canvas"); cv.className = "sw-px"; cv.setAttribute("aria-hidden", "true");
-    swipeHint.appendChild(cv);
-    const ctx = cv.getContext("2d"), CELL = 3;
-    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#ff4a1c";
-    let order = [], cols = 0, rows = 0, raf = 0, t0 = 0, running = false;
+    const base = $(".sw", swipeHint), over = $(".sw-o", swipeHint);
+    const cv = document.createElement("canvas"), ctx = cv.getContext("2d"), CELL = 3;
+    let order = [], cols = 0, rows = 0, raf = 0, t0 = 0, running = false, lastN = -1, lastFrom = -1;
     const setup = () => {
-      const r = base.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+      const r = base.getBoundingClientRect();
       if (!r.width) return false;
-      cv.style.width = `${r.width}px`; cv.style.height = `${r.height}px`;
-      cv.width = Math.ceil(r.width * dpr); cv.height = Math.ceil(r.height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cols = Math.ceil(r.width / CELL); rows = Math.ceil(r.height / CELL);
+      cv.width = cols * CELL; cv.height = rows * CELL;
+      over.style.width = `${r.width}px`; over.style.height = `${r.height}px`;
       const key = Array.from({ length: cols * rows }, (_, i) => (i % cols) / cols + Math.random() * .12);
-      order = Array.from({ length: cols * rows }, (_, i) => i).sort((a, b) => key[a] - key[b]);
+      order = Array.from({ length: cols * rows }, (_, i) => i).sort((x, y) => key[x] - key[y]);
+      lastN = lastFrom = -1;
       return true;
     };
-    // ciclo: 0-1,3 s si accende, 1,3-2 s resta, 2-3 s si spegne (sempre da sinistra), 3-3,4 s pausa
     const FILL = 1300, HOLD = 700, OUT = 1000, REST = 400, CYCLE = FILL + HOLD + OUT + REST;
     const draw = (now) => {
       const t = (now - t0) % CYCLE, N = order.length;
@@ -720,12 +717,16 @@
       if (t < FILL) to = Math.round(N * t / FILL);
       else if (t < FILL + HOLD) to = N;
       else if (t < FILL + HOLD + OUT) { from = Math.round(N * (t - FILL - HOLD) / OUT); to = N; }
-      ctx.clearRect(0, 0, cols * CELL, rows * CELL);
-      ctx.fillStyle = accent;
-      for (let i = from; i < to; i++) { const c = order[i]; ctx.fillRect((c % cols) * CELL, Math.floor(c / cols) * CELL, CELL, CELL); }
+      if (to !== lastN || from !== lastFrom) {
+        lastN = to; lastFrom = from;
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.fillStyle = "#000";
+        for (let i = from; i < to; i++) { const c = order[i]; ctx.fillRect((c % cols) * CELL, Math.floor(c / cols) * CELL, CELL, CELL); }
+        const url = `url(${cv.toDataURL()})`;
+        over.style.webkitMaskImage = url; over.style.maskImage = url;
+      }
       raf = requestAnimationFrame(draw);
     };
-    // gira solo quando la scritta e visibile sullo schermo
     new IntersectionObserver(([e]) => {
       if (e.isIntersecting && !running) {
         if (!setup()) return;

@@ -1395,3 +1395,11 @@ body.is-loading { touch-action: none; overscroll-behavior: none; }
 /* salto diretto: dissolvenza breve della pagina */
 main { transition: opacity .18s var(--ease); }
 body.is-jumping main { opacity: 0; }
+
+/* "Scorri per esplorare": copia arancio sopra la scritta, scoperta da una maschera a quadratini (solo le lettere si colorano) */
+.works__swipe .sw-px { display: none !important; }
+.works__swipe .sw-o { display: block !important; position: absolute; left: 0; top: 0; overflow: visible; animation: none !important; transform: none !important; opacity: 1 !important;
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-image: linear-gradient(transparent, transparent); mask-image: linear-gradient(transparent, transparent); }
+.works__swipe .sw--o { animation: none !important; transform: none !important; color: var(--accent); }
+.works__swipe .sw--o svg { color: var(--accent); }
