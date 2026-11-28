@@ -49,7 +49,8 @@
   const waveLinks = () => {
     const targets = new Set();
     const textOnly = (el) => [...el.childNodes].every((n) => n.nodeType === 3) && el.textContent.trim();
-    $$("main a, footer a, .head__cta, .nav a").forEach((a) => {
+    $$("main a, footer a, .nav a").forEach((a) => {
+      if (a.matches(".hero__cell--cta")) return; // cella arancio al passaggio: testo bianco, niente effetto lettere
       if (textOnly(a)) targets.add(a);
       else $$(":scope > span", a).forEach((sp) => { if (textOnly(sp)) targets.add(sp); });
     });

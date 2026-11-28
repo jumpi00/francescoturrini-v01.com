@@ -976,3 +976,6 @@ a.foot__b { color: var(--fg); white-space: nowrap; }
 
 /* "Il mio percorso": stesso margine interno su tutti i lati del quadrato */
 .statement__row .link-arrow { padding: 6px 6px 6px 20px; align-self: start; }
+
+/* celle "Scopri i progetti" e "Scrivimi": al passaggio fondo arancio, testo e freccia bianchi */
+.hero__cell--cta:hover, .head__cta:hover { background: var(--accent); color: #fff; }
