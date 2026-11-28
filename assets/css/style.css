@@ -1476,3 +1476,6 @@ body.is-jumping main { opacity: 0; }
 .nf__plus::after { top: 0; bottom: 0; left: 5px; width: 1px; }
 .nf__plus--tl, .nf__plus--tr { top: calc(var(--head-h) + 12.5px); }
 .nf__plus--bl, .nf__plus--br { bottom: 16.5px; }
+
+/* "Scorri per esplorare" solo da mobile */
+@media (min-width: 769px) { .works__swipe { display: none !important; } }
