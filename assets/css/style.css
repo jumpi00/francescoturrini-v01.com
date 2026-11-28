@@ -1111,3 +1111,8 @@ html[lang="it"] [data-l="en"], html[lang="en"] [data-l="it"] { display: none !im
 /* la sezione non deve centrare/restringere il blocco fisso (place-items rimasto dalla versione precedente) */
 .finale .contact, .contact { place-items: normal; justify-items: normal; }
 .contact__stick { width: 100%; }
+
+/* contatti: niente piu parole allo scroll, una sola schermata con il messaggio al centro */
+.finale .contact, .contact { height: auto; }
+.contact__stick { position: relative; min-height: 100vh; min-height: 100svh; height: auto; }
+.contact__center { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
