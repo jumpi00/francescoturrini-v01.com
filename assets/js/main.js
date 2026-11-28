@@ -704,7 +704,6 @@
       if (!r.width) return false;
       cols = Math.ceil(r.width / CELL); rows = Math.ceil(r.height / CELL);
       cv.width = cols * CELL; cv.height = rows * CELL;
-      over.style.width = `${r.width}px`; over.style.height = `${r.height}px`;
       const key = Array.from({ length: cols * rows }, (_, i) => (i % cols) / cols + Math.random() * .12);
       order = Array.from({ length: cols * rows }, (_, i) => i).sort((x, y) => key[x] - key[y]);
       lastN = lastFrom = -1;

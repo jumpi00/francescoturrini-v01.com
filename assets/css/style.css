@@ -1403,3 +1403,10 @@ body.is-jumping main { opacity: 0; }
   -webkit-mask-image: linear-gradient(transparent, transparent); mask-image: linear-gradient(transparent, transparent); }
 .works__swipe .sw--o { animation: none !important; transform: none !important; color: var(--accent); }
 .works__swipe .sw--o svg { color: var(--accent); }
+
+/* "Scorri per esplorare": testo bianco e copia arancio nella stessa cella di griglia, così combaciano al pixel anche su iPhone */
+.works__swipe { display: grid !important; justify-content: start; align-items: center; }
+.works__swipe > .sw, .works__swipe > .sw-o { grid-area: 1 / 1; position: static !important; margin: 0; }
+.works__swipe > .sw-o { width: auto !important; height: auto !important; }
+.works__swipe .sw--o { position: static !important; left: auto; top: auto; margin: 0; }
+.works__swipe .sw, .works__swipe .sw--o { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
