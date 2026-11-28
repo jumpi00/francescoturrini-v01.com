@@ -698,12 +698,13 @@
   if (swipeHint && !reduced) {
     const base = $(".sw", swipeHint), over = $(".sw-o", swipeHint);
     const cv = document.createElement("canvas"), ctx = cv.getContext("2d"), CELL = 3;
+    const cvI = document.createElement("canvas"), ctxI = cvI.getContext("2d");   // maschera inversa per il testo bianco
     let order = [], cols = 0, rows = 0, raf = 0, t0 = 0, running = false, lastN = -1, lastFrom = -1;
     const setup = () => {
       const r = base.getBoundingClientRect();
       if (!r.width) return false;
       cols = Math.ceil(r.width / CELL); rows = Math.ceil(r.height / CELL);
-      cv.width = cols * CELL; cv.height = rows * CELL;
+      cv.width = cvI.width = cols * CELL; cv.height = cvI.height = rows * CELL;
       const key = Array.from({ length: cols * rows }, (_, i) => (i % cols) / cols + Math.random() * .12);
       order = Array.from({ length: cols * rows }, (_, i) => i).sort((x, y) => key[x] - key[y]);
       lastN = lastFrom = -1;
@@ -723,6 +724,11 @@
         for (let i = from; i < to; i++) { const c = order[i]; ctx.fillRect((c % cols) * CELL, Math.floor(c / cols) * CELL, CELL, CELL); }
         const url = `url(${cv.toDataURL()})`;
         over.style.webkitMaskImage = url; over.style.maskImage = url;
+        // il bianco sparisce esattamente dove c'e l'arancio: niente bordino chiaro attorno alle lettere
+        ctxI.globalCompositeOperation = "source-over"; ctxI.fillStyle = "#000"; ctxI.fillRect(0, 0, cvI.width, cvI.height);
+        ctxI.globalCompositeOperation = "destination-out"; ctxI.drawImage(cv, 0, 0);
+        const inv = `url(${cvI.toDataURL()})`;
+        base.style.webkitMaskImage = inv; base.style.maskImage = inv;
       }
       raf = requestAnimationFrame(draw);
     };

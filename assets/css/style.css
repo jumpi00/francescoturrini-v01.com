@@ -1410,3 +1410,6 @@ body.is-jumping main { opacity: 0; }
 .works__swipe > .sw-o { width: auto !important; height: auto !important; }
 .works__swipe .sw--o { position: static !important; left: auto; top: auto; margin: 0; }
 .works__swipe .sw, .works__swipe .sw--o { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
+
+/* maschera inversa sul testo bianco (stessa dimensione della maschera arancio) */
+.works__swipe > .sw { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
