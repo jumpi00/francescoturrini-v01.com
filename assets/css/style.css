@@ -1375,3 +1375,6 @@ body.is-loading { touch-action: none; overscroll-behavior: none; }
   .foot__bar > a.foot__b { grid-column: 1 / -1; grid-row: 2; border-top: 1px solid var(--line); }
   .foot__bar > .foot__b--wide { grid-column: 1 / -1; grid-row: 3; border-top: 1px solid var(--line); flex-basis: auto; order: 0; }
 }
+
+/* "Salta i progetti" sotto il titolo Lavori */
+.works__head .works__skip { grid-column: 1 / span 6; grid-row: 3; justify-self: start; margin-top: 14px; }
