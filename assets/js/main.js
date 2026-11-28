@@ -692,24 +692,50 @@
     $$(".step").forEach((el) => stepIO.observe(el));
   }
 
-  /* ---------- "Scorri per esplorare": si colorano solo le lettere, a pixel, da sinistra a destra, in loop ----------
-     sopra il testo bianco c'e la stessa scritta arancio; i quadratini fanno da maschera e la scoprono */
+  /* ---------- "Scorri per esplorare": le lettere si colorano a pixel da sinistra a destra, in loop ----------
+     tutto in un piccolo SVG: testo bianco + testo arancio, due maschere con gli stessi quadratini
+     (accesi una volta sola e poi solo mostrati/nascosti: niente immagini da caricare, niente sfarfallii) */
   const swipeHint = $(".works__swipe");
   if (swipeHint && !reduced) {
-    const base = $(".sw", swipeHint), over = $(".sw-o", swipeHint);
-    const cv = document.createElement("canvas"), ctx = cv.getContext("2d"), CELL = 3;
-    const cvI = document.createElement("canvas"), ctxI = cvI.getContext("2d");   // maschera inversa per il testo bianco
-    let order = [], cols = 0, rows = 0, raf = 0, t0 = 0, running = false, lastN = -1, lastFrom = -1;
-    const setup = () => {
-      const r = base.getBoundingClientRect();
-      if (!r.width) return false;
-      cols = Math.ceil(r.width / CELL); rows = Math.ceil(r.height / CELL);
-      cv.width = cvI.width = cols * CELL; cv.height = cvI.height = rows * CELL;
+    const NS = "http://www.w3.org/2000/svg", CELL = 3, H = 16, BASE = 12;
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "sw-svg"); svg.setAttribute("aria-hidden", "true");
+    swipeHint.appendChild(svg);
+    let order = [], cellsA = [], cellsB = [], raf = 0, t0 = 0, running = false, lit = new Uint8Array(0), uid = 0;
+    const build = () => {
+      const label = ($(".sw span", swipeHint)?.textContent || "").trim().toUpperCase();
+      uid++;
+      svg.innerHTML = "";
+      const mk = (tag, attrs, parent = svg) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); parent.appendChild(el); return el; };
+      // misura del testo
+      const probe = mk("text", { x: 0, y: BASE, class: "sw-t" }); probe.textContent = label;
+      const L = Math.ceil(probe.getComputedTextLength()); probe.remove();
+      const W = L + 12 + 34;
+      svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const defs = mk("defs", {});
+      const mA = mk("mask", { id: `swA${uid}`, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: W, height: H }, defs);
+      const mB = mk("mask", { id: `swB${uid}`, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: W, height: H }, defs);
+      mk("rect", { x: 0, y: 0, width: W, height: H, fill: "#000" }, mA);
+      mk("rect", { x: 0, y: 0, width: W, height: H, fill: "#fff" }, mB);
+      const cols = Math.ceil(W / CELL), rows = Math.ceil(H / CELL);
+      cellsA = []; cellsB = [];
+      for (let i = 0; i < cols * rows; i++) {
+        const x = (i % cols) * CELL, y = Math.floor(i / cols) * CELL;
+        cellsA.push(mk("rect", { x, y, width: CELL, height: CELL, fill: "#fff", visibility: "hidden" }, mA));
+        cellsB.push(mk("rect", { x, y, width: CELL, height: CELL, fill: "#000", visibility: "hidden" }, mB));
+      }
       const key = Array.from({ length: cols * rows }, (_, i) => (i % cols) / cols + Math.random() * .12);
       order = Array.from({ length: cols * rows }, (_, i) => i).sort((x, y) => key[x] - key[y]);
-      lastN = lastFrom = -1;
-      return true;
+      lit = new Uint8Array(cols * rows);
+      const arrow = `M${L + 12} 8h32M${L + 39} 3l5 5-5 5`;
+      const gW = mk("g", { mask: `url(#swB${uid})`, class: "sw-w" });
+      mk("text", { x: 0, y: BASE, class: "sw-t" }, gW).textContent = label;
+      mk("path", { d: arrow, fill: "none", stroke: "currentColor", "stroke-width": 1.4 }, gW);
+      const gO = mk("g", { mask: `url(#swA${uid})`, class: "sw-a" });
+      mk("text", { x: 0, y: BASE, class: "sw-t" }, gO).textContent = label;
+      mk("path", { d: arrow, fill: "none", stroke: "currentColor", "stroke-width": 1.4 }, gO);
     };
+    const set = (i, on) => { if (lit[i] === on) return; lit[i] = on; const v = on ? "visible" : "hidden"; cellsA[i].setAttribute("visibility", v); cellsB[i].setAttribute("visibility", v); };
     const FILL = 1300, HOLD = 700, OUT = 1000, REST = 400, CYCLE = FILL + HOLD + OUT + REST;
     const draw = (now) => {
       const t = (now - t0) % CYCLE, N = order.length;
@@ -717,28 +743,17 @@
       if (t < FILL) to = Math.round(N * t / FILL);
       else if (t < FILL + HOLD) to = N;
       else if (t < FILL + HOLD + OUT) { from = Math.round(N * (t - FILL - HOLD) / OUT); to = N; }
-      if (to !== lastN || from !== lastFrom) {
-        lastN = to; lastFrom = from;
-        ctx.clearRect(0, 0, cv.width, cv.height);
-        ctx.fillStyle = "#000";
-        for (let i = from; i < to; i++) { const c = order[i]; ctx.fillRect((c % cols) * CELL, Math.floor(c / cols) * CELL, CELL, CELL); }
-        const url = `url(${cv.toDataURL()})`;
-        over.style.webkitMaskImage = url; over.style.maskImage = url;
-        // il bianco sparisce esattamente dove c'e l'arancio: niente bordino chiaro attorno alle lettere
-        ctxI.globalCompositeOperation = "source-over"; ctxI.fillStyle = "#000"; ctxI.fillRect(0, 0, cvI.width, cvI.height);
-        ctxI.globalCompositeOperation = "destination-out"; ctxI.drawImage(cv, 0, 0);
-        const inv = `url(${cvI.toDataURL()})`;
-        base.style.webkitMaskImage = inv; base.style.maskImage = inv;
-      }
+      for (let i = 0; i < N; i++) set(order[i], i >= from && i < to ? 1 : 0);
       raf = requestAnimationFrame(draw);
     };
+    const start = () => { build(); running = true; t0 = performance.now(); raf = requestAnimationFrame(draw); };
     new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !running) {
-        if (!setup()) return;
-        running = true; t0 = performance.now(); raf = requestAnimationFrame(draw);
-      } else if (!e.isIntersecting && running) { running = false; cancelAnimationFrame(raf); }
+      if (e.isIntersecting && !running) start();
+      else if (!e.isIntersecting && running) { running = false; cancelAnimationFrame(raf); }
     }).observe(swipeHint);
-    addEventListener("resize", () => { if (running) setup(); });
+    // cambio lingua: ricostruisce con il nuovo testo
+    const src = $(".sw span", swipeHint);
+    if (src) new MutationObserver(() => { if (running) { cancelAnimationFrame(raf); start(); } else build(); }).observe(src, { childList: true, characterData: true, subtree: true });
   }
 
   /* ---------- "Salta i progetti": salto diretto a Profilo, senza attraversare lo scorrimento orizzontale ---------- */

@@ -1413,3 +1413,10 @@ body.is-jumping main { opacity: 0; }
 
 /* maschera inversa sul testo bianco (stessa dimensione della maschera arancio) */
 .works__swipe > .sw { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+
+/* "Scorri per esplorare" disegnato in SVG: nascoste le vecchie versioni in HTML (restano solo per il testo tradotto) */
+.works__swipe > .sw, .works__swipe > .sw-o, .works__swipe .sw-px { display: none !important; }
+.works__swipe .sw-svg { display: block; overflow: visible; }
+.works__swipe .sw-t { font: 500 12px/1 var(--mono); letter-spacing: .12em; fill: currentColor; }
+.works__swipe .sw-w { color: var(--fg); }
+.works__swipe .sw-a { color: var(--accent); }
