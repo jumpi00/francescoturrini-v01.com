@@ -967,3 +967,12 @@ a.foot__b { color: var(--fg); white-space: nowrap; }
 .nav a.nav__cta-mobile { display: block; }
 @media (max-width: 768px) { .fl--1 { top: calc(var(--head-h) + 14px); } .fl--4 { top: calc(var(--head-h) + 4px); } }
 .finale .contact, .contact { justify-content: center; align-content: center; }
+
+/* hero: cella del nome più stretta, più spazio al pulsante "Scopri i progetti" */
+.hero__bar { grid-template-columns: minmax(0, 5.2fr) minmax(0, 3.8fr) minmax(0, 3fr); }
+@media (max-width: 1280px) { .hero__bar { grid-template-columns: minmax(0, 4.6fr) minmax(0, 4fr) minmax(0, 2.6fr); } }
+@media (max-width: 1024px) { .hero__bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 768px) { .hero__bar { grid-template-columns: 1fr; } }
+
+/* "Il mio percorso": stesso margine interno su tutti i lati del quadrato */
+.statement__row .link-arrow { padding: 6px 6px 6px 20px; align-self: start; }
