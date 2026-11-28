@@ -1365,3 +1365,13 @@ body.is-loading { touch-action: none; overscroll-behavior: none; }
   100% { transform: translate3d(100%, 0, 0); }
 }
 @media (prefers-reduced-motion: reduce) { .works__swipe .sw-o, .works__swipe .sw--o { animation: none; transform: none; } }
+
+/* footer mobile: barra in griglia (© | IT EN, poi "Torna su" a tutta larghezza con linea sopra, poi la nota) */
+@media (max-width: 480px) {
+  .foot__bar { display: grid; grid-template-columns: 1fr auto; }
+  .foot__bar > .foot__b { border-left: 0 !important; border-top: 0; }
+  .foot__bar > .foot__b:first-child { grid-column: 1; grid-row: 1; }
+  .foot__bar > .foot__lang { grid-column: 2; grid-row: 1; border-left: 1px solid var(--line) !important; }
+  .foot__bar > a.foot__b { grid-column: 1 / -1; grid-row: 2; border-top: 1px solid var(--line); }
+  .foot__bar > .foot__b--wide { grid-column: 1 / -1; grid-row: 3; border-top: 1px solid var(--line); flex-basis: auto; order: 0; }
+}
