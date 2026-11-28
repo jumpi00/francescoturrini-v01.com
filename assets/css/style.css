@@ -1061,3 +1061,9 @@ html[lang="it"] [data-l="en"], html[lang="en"] [data-l="it"] { display: none !im
   .foot__legal > *:nth-child(-n+2) { border-top: 0; }
   .foot__legal-r { grid-column: 1 / -1; margin-left: 0; border-left: 0 !important; }
 }
+
+/* riga legale: stanghetta che chiude anche "Note legali" */
+@media (min-width: 769px) { .foot__legal > a:last-of-type { border-right: 1px solid var(--line); } }
+
+/* puntini del riquadro TURRINI allineati al centro delle crocette (y = 9px) e compresi tra le due */
+.foot__wordbox { background-position: 22px 9px; background-size: calc(100% - 44px) 1px; }
