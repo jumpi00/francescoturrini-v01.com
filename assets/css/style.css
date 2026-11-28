@@ -1468,3 +1468,11 @@ body.is-jumping main { opacity: 0; }
 /* 404: le tre colonne centrate nella pagina (niente spazio negativo a destra delle cifre) */
 .nf__digits { justify-content: center; }
 .nf__track span { letter-spacing: 0; }
+
+/* 404: "+" disegnati con due linee da 1px, centrati sulle righette (11px, righette alte 8px) */
+.nf__plus { width: 11px; height: 11px; font-size: 0; color: transparent; }
+.nf__plus::before, .nf__plus::after { content: ""; position: absolute; background: var(--muted); }
+.nf__plus::before { left: 0; right: 0; top: 5px; height: 1px; }
+.nf__plus::after { top: 0; bottom: 0; left: 5px; width: 1px; }
+.nf__plus--tl, .nf__plus--tr { top: calc(var(--head-h) + 12.5px); }
+.nf__plus--bl, .nf__plus--br { bottom: 16.5px; }
