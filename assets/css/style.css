@@ -1194,3 +1194,13 @@ html[lang="it"] [data-l="en"], html[lang="en"] [data-l="it"] { display: none !im
 }
 .foot__wordbox:hover .foot__word { background-size: 100% 100%; -webkit-text-stroke-color: var(--paper); }
 .foot__wordbox.is-spot .foot__word { --fr: clamp(110px, 12vw, 200px); }
+
+/* TURRINI: zona colorata quadrata (angoli a 90°) invece che circolare */
+.foot__wordbox .foot__word {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-size: calc(var(--fr) * 2) calc(var(--fr) * 2);
+  background-position: calc(var(--fx, 50%) - var(--fr)) calc(var(--fy, 50%) - var(--fr));
+  background-repeat: no-repeat;
+}
+.foot__wordbox:hover .foot__word { background-size: calc(var(--fr) * 2) calc(var(--fr) * 2); }
+.foot__wordbox .foot__word { display: table; margin-inline: auto; cursor: default; }

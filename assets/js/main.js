@@ -535,13 +535,14 @@
   $$(".foot__wordbox").forEach((box) => {
     const word = $(".foot__word", box);
     if (!word || !finePointer) return;
-    box.addEventListener("pointermove", (e) => {
+    // solo sopra la scritta (non in tutto il riquadro)
+    word.addEventListener("pointermove", (e) => {
       const r = word.getBoundingClientRect();
       word.style.setProperty("--fx", `${e.clientX - r.left}px`);
       word.style.setProperty("--fy", `${e.clientY - r.top}px`);
       box.classList.add("is-spot");
     });
-    box.addEventListener("pointerleave", () => box.classList.remove("is-spot"));
+    word.addEventListener("pointerleave", () => box.classList.remove("is-spot"));
   });
 
   /* ---------- Avvio ---------- */
