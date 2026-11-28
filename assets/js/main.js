@@ -307,7 +307,8 @@
 
   /* ---------- Scroll: header, parallasse, orizzontale ---------- */
   const head = $(".head"), coverImg = $(".cover__img"), coverText = $(".statement__big"), scrubEl = $(".statement__text.scrub"), bandImg = $(".band img");
-  let lastY = scrollY;
+  let lastY = scrollY, _vh = innerHeight, _vw = innerWidth;
+  const stableVH = () => { if (innerWidth !== _vw) { _vw = innerWidth; _vh = innerHeight; } return _vh; };   // cambia solo se cambia la larghezza
   const onScroll = () => {
     const y = scrollY;
     if (head) head.classList.toggle("is-hidden", y > lastY && y > 400 && !nav?.classList.contains("is-open"));
@@ -323,6 +324,19 @@
       const ws = scrubEl.querySelectorAll(".w");
       if (ws.length) {
         const mob = innerWidth <= 768, from = innerHeight * (mob ? .96 : .88), span = innerHeight * (mob ? .62 : .34); // una parola si accende risalendo dall'88% al 54% dello schermo
+        if (mob) {
+          // mobile: avanzamento unico e continuo, parola dopo parola (non a righe intere);
+          // altezza dello schermo fissata, cosi la barra del browser che compare/sparisce non fa saltare nulla
+          const vh = stableVH(), r = scrubEl.getBoundingClientRect();
+          const start = vh * .92, end = vh * .45;              // inizia quando il testo entra, finisce quando il fondo arriva a meta schermo
+          const pr = reduced ? 1 : Math.min(1, Math.max(0, (start - r.top) / (start - end + r.height)));
+          const N = ws.length, SOFT = 5;                        // sfumatura lunga circa 5 parole
+          ws.forEach((w, i) => {
+            const k = Math.min(1, Math.max(0, (pr * (N + SOFT) - i) / SOFT));
+            w.style.opacity = String(.14 + .86 * k * k * (3 - 2 * k));
+          });
+          return scrubRest();
+        }
         ws.forEach((w) => {
           const top = w.getBoundingClientRect().top;
           const k = reduced ? 1 : Math.min(1, Math.max(0, (from - top) / span));
@@ -330,6 +344,9 @@
         });
       }
     }
+    scrubRest();
+  };
+  const scrubRest = () => {
     if (!reduced && bandImg) {
       const r = bandImg.parentElement.getBoundingClientRect();
       if (r.bottom > 0 && r.top < innerHeight) bandImg.style.transform = `translateY(${(r.top / innerHeight) * -60}px)`;
@@ -370,14 +387,13 @@
     }
     if (seen) document.body.classList.toggle("is-loading", false);
     if (innerWidth <= 768) {
-      document.body.classList.remove("is-loading");
-      document.body.classList.add("is-wiping");          // nome e testi arrivano solo a disegno finito
-      stage.classList.add("is-wipe");
+      // da mobile niente caricamento: disegno, nome e testata compaiono tutti insieme, subito
+      document.body.classList.add("no-intro");
       stage.classList.remove("is-drawing");
-      requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add("is-wiped")));
+      document.body.classList.remove("is-loading");
       store.sset("ft-drawn", "1");
-      setTimeout(() => document.body.classList.remove("is-wiping"), 1500);
-      setTimeout(() => { stage.classList.remove("is-wipe", "is-wiped"); resolve(); }, 1700);
+      requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("no-intro")));
+      resolve();
       return;
     }
     fitArt();
@@ -799,6 +815,12 @@
     await (document.fonts ? document.fonts.ready : Promise.resolve());
     splitAll(); measureWorks(); onScroll();
     await runDrawing();
+    if (document.body.classList.contains("no-intro")) {   // mobile: ciò che è già sullo schermo compare subito, senza entrate
+      $(".p-hero")?.classList.add("is-in");
+      $$(".split, .fade, [data-reveal]").forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add("is-in"); });
+      observeReveals();
+      return;
+    }
     setTimeout(() => {
       $(".p-hero")?.classList.add("is-in");
       // ciò che è già visibile al caricamento si rivela subito

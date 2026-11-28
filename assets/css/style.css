@@ -1503,3 +1503,20 @@ body.is-wiping .hero__info { opacity: 0; transform: translateY(14px); }
 
 /* mobile: la card finale "Hai un progetto in mente?" alta quanto le card dei progetti */
 @media (max-width: 768px) { .works__track .card--end { align-self: stretch; } }
+
+/* mobile: nessuna entrata animata all'apertura */
+body.no-intro .head, body.no-intro .hero__info, body.no-intro .draw__lines path, body.no-intro .draw__render, body.no-intro .draw__shade, body.no-intro .spots, body.no-intro .stage__bar, body.no-intro .stage, body.no-intro .head__cta { transition: none !important; }
+/* pop-up della casa: stesso arancione del sito */
+.note { --note-bg: var(--accent); }
+body.no-intro .split .ln > span, body.no-intro .fade, body.no-intro [data-reveal] { transition: none !important; }
+
+/* mobile: il testo che si accende allo scroll segue il dito senza ritardi e senza entrate a righe */
+@media (max-width: 768px) {
+  .statement__text.scrub .w { transition: none; }
+  .statement__text.scrub .ln > span { transform: none !important; transition: none !important; }
+}
+
+/* card "Hai un progetto in mente?": reticolo leggero sullo sfondo, come un foglio a quadretti */
+.card--end { background-color: var(--bg);
+  background-image: linear-gradient(color-mix(in srgb, var(--fg) 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--fg) 7%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px; background-position: -1px -1px; }
