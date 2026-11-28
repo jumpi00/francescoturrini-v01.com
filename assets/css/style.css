@@ -1131,3 +1131,9 @@ html[lang="it"] [data-l="en"], html[lang="en"] [data-l="it"] { display: none !im
 
 /* "Scrivimi" del menu solo su mobile (su desktop c'è già il pulsante a destra) */
 @media (min-width: 901px) { .nav a.nav__cta-mobile { display: none !important; } }
+
+/* lingua IT/EN nel footer, come cella della barra in basso */
+.foot__lang { display: flex; align-items: center; gap: 2px; padding: 0 10px; border-left: 1px solid var(--line); }
+.foot__lang button { padding: 10px 6px; font-size: 10px; color: var(--muted); }
+.foot__lang button[aria-pressed="true"] { color: var(--fg); }
+.foot__lang button:hover { color: var(--accent); }
