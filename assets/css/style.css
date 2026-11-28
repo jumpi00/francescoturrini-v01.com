@@ -1496,3 +1496,10 @@ body.is-jumping main { opacity: 0; }
 
 /* mobile: durante il disegno a tendina il blocco con il nome resta nascosto, poi entra */
 body.is-wiping .hero__info { opacity: 0; transform: translateY(14px); }
+
+/* pop-up della casa: arancio pieno e testo bianco (contrasto 4,6:1, AA) */
+.note { --note-bg: #d93c0d; background: var(--note-bg); color: #fff; }
+.note__x { background: #fff; color: var(--ink); border-color: #fff; }
+
+/* mobile: la card finale "Hai un progetto in mente?" alta quanto le card dei progetti */
+@media (max-width: 768px) { .works__track .card--end { align-self: stretch; } }
