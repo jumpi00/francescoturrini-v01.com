@@ -188,9 +188,10 @@
     };
 
     let t0 = 0, raf = 0;
+    const SPEED = 1.4;   // velocita generale: 1.4 = 40% piu veloce
     const FREEZE = new URLSearchParams(location.search).get("t");   // solo per controllo: ?t=ms blocca un istante
     const frame = (now) => {
-      const t = FREEZE !== null ? +FREEZE : now - t0;
+      const t = FREEZE !== null ? +FREEZE : (now - t0) * SPEED;
       // linee del disegno
       plan.forEach((s) => { s.p.style.strokeDashoffset = (1 - easeIO(clamp((t - s.start) / s.dur))).toFixed(4); });
       // percentuale e linea arancio
