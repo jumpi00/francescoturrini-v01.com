@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Test interazioni — Francesco Turrini</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=67">
+  <style>
+    body { cursor: default; }
+    .t-top { padding: 28px var(--gut); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline; gap: 20px; flex-wrap: wrap; }
+    .t-top h1 { margin: 0; font: 600 clamp(22px, 2.4vw, 34px)/1.1 var(--sora); letter-spacing: -.02em; }
+    .t-top a { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; }
+    .t-panel { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; border-bottom: 1px solid var(--line); display: grid; place-items: center; touch-action: none; }
+    .t-panel:nth-of-type(even) { background: #efeee9; }
+    .t-info { position: absolute; left: var(--gut); top: 24px; z-index: 5; max-width: 420px; pointer-events: none; }
+    .t-info .n { font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+    .t-info h2 { margin: 10px 0 8px; font: 500 clamp(26px, 2.6vw, 40px)/1.05 var(--sora); letter-spacing: -.03em; }
+    .t-info p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+    .t-center { position: relative; z-index: 4; text-align: center; pointer-events: none; }
+    .t-center h3 { margin: 0 0 24px; font: 600 clamp(36px, 5vw, 84px)/1 var(--sora); letter-spacing: -.04em; }
+    .t-center .btn { pointer-events: auto; }
+
+    /* 01 prospettiva */
+    .p1-field { position: absolute; inset: 0; perspective: 800px; transform-style: preserve-3d; pointer-events: none; }
+    .p1-w { position: absolute; left: 50%; top: 50%; white-space: nowrap; font: 500 clamp(24px, 3vw, 54px)/1 var(--sora); letter-spacing: -.03em; color: var(--fg); }
+    .p1-w.m { color: var(--muted); }
+    .p1-w.s { font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+    /* 02 griglia */
+    .p2-grid { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s;
+      background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 40px 40px;
+      -webkit-mask-image: radial-gradient(circle 200px at var(--cx, 50%) var(--cy, 50%), #000, transparent);
+              mask-image: radial-gradient(circle 200px at var(--cx, 50%) var(--cy, 50%), #000, transparent); }
+    .t-panel.is-hover .p2-grid, .t-panel.is-hover .p4-grid { opacity: 1; }
+
+    /* 03 quota */
+    .p3-dim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 3; overflow: visible; }
+    .p3-dim.on { opacity: 1; }
+    .p3-dim line { stroke: var(--accent); stroke-width: 1; }
+    .p3-dim .d-l { stroke-dasharray: 4 4; }
+    .p3-dim text { fill: var(--accent); font: 500 11px var(--mono); letter-spacing: .08em; text-anchor: middle; }
+
+    /* 04 aggancio alla griglia */
+    .p4-grid { position: absolute; inset: 0; pointer-events: none; opacity: .0; transition: opacity .4s;
+      background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 80px 80px; background-position: var(--ox, 0) var(--oy, 0); }
+    .p4-snap { position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none; z-index: 3; opacity: 0; transition: transform .18s var(--ease), opacity .2s; }
+    .p4-snap::before, .p4-snap::after { content: ""; position: absolute; background: var(--accent); }
+    .p4-snap::before { left: 10px; top: 0; width: 1px; height: 22px; } .p4-snap::after { top: 10px; left: 0; width: 22px; height: 1px; }
+    .p4-snap span { position: absolute; left: 16px; top: -16px; font: 500 11px/1 var(--mono); letter-spacing: .1em; color: var(--accent); white-space: nowrap; }
+    .t-panel.is-hover .p4-snap { opacity: 1; }
+    .p4-axis { position: absolute; font: 500 10px/1 var(--mono); letter-spacing: .1em; color: var(--muted); pointer-events: none; }
+    .p4-axis.x { top: 8px; transform: translateX(-50%); } .p4-axis.y { left: 8px; transform: translateY(-50%); }
+    .p4-axis.x::after { content: ""; position: absolute; left: 50%; top: 14px; width: 1px; height: 8px; background: var(--muted); }
+
+    /* 05 quote altimetriche al click */
+    .p5-mark { position: absolute; pointer-events: none; z-index: 3; animation: drop .45s var(--ease) both; }
+    .p5-mark svg { display: block; }
+    .p5-mark span { position: absolute; left: 22px; top: -4px; font: 500 12px/1 var(--mono); letter-spacing: .08em; color: var(--fg); white-space: nowrap; }
+    .p5-mark::before { content: ""; position: absolute; left: -24px; right: -60px; top: 12px; height: 1px; background: var(--fg); opacity: .35; }
+    @keyframes drop { from { opacity: 0; transform: translateY(-10px); } }
+    .p5-zero { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line); pointer-events: none; }
+    .p5-zero span { position: absolute; right: var(--gut); top: 6px; font: 500 10px/1 var(--mono); letter-spacing: .12em; color: var(--muted); }
+    .p5-clear { position: absolute; right: var(--gut); bottom: 24px; z-index: 5; }
+    @media (max-width: 768px) { .t-info { max-width: 80%; } .t-info p { font-size: 14px; } }
+  </style>
+</head>
+<body data-page="test" data-tone="light">
+  <div class="t-top">
+    <h1>Test · interazioni col mouse per Contatti</h1>
+    <a href="index.html">← Torna al sito</a>
+  </div>
+
+  <section class="t-panel" id="p1">
+    <div class="t-info"><p class="n">Proposta 01</p><h2>Prospettiva</h2><p>Le parole sono sospese nello spazio. Muovendo il mouse il campo ruota, come girare attorno a un plastico.</p></div>
+    <div class="p1-field"></div>
+    <div class="t-center"><h3>Hai un progetto<br>in mente?</h3></div>
+  </section>
+
+  <section class="t-panel" id="p2">
+    <div class="t-info"><p class="n">Proposta 02</p><h2>Tavolo da disegno</h2><p>Sotto il mouse compare la griglia di costruzione, come un foglio lucido che si scopre dove passi.</p></div>
+    <div class="p2-grid"></div>
+    <div class="t-center"><h3>Hai un progetto<br>in mente?</h3></div>
+  </section>
+
+  <section class="t-panel" id="p3">
+    <div class="t-info"><p class="n">Proposta 03</p><h2>Quota</h2><p>Una linea di quota tratteggiata collega il mouse al pulsante e indica la distanza in metri.</p></div>
+    <svg class="p3-dim"><line class="d-l"/><line class="d-a"/><line class="d-b"/><text></text></svg>
+    <div class="t-center"><h3>Hai un progetto<br>in mente?</h3><a class="btn" href="#p3"><span>Raccontami il tuo progetto</span><i class="sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3.5 12.5l9-9M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></i></a></div>
+  </section>
+
+  <section class="t-panel" id="p4">
+    <div class="t-info"><p class="n">Extra 04</p><h2>Aggancio agli assi</h2><p>Il mirino si aggancia agli incroci della griglia, con gli assi numerati come in una pianta (A1, B3…).</p></div>
+    <div class="p4-grid"></div>
+    <div class="p4-axes"></div>
+    <div class="p4-snap"><span></span></div>
+    <div class="t-center"><h3>Hai un progetto<br>in mente?</h3></div>
+  </section>
+
+  <section class="t-panel" id="p5">
+    <div class="t-info"><p class="n">Extra 05</p><h2>Quote altimetriche</h2><p>Ogni clic lascia un simbolo di quota con l'altezza rispetto alla linea ±0,00, come in un prospetto.</p></div>
+    <div class="p5-zero"><span>±0,00</span></div>
+    <div class="t-center"><h3>Hai un progetto<br>in mente?</h3></div>
+    <button class="p5-clear link-arrow" type="button"><span>Pulisci</span><i class="sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></i></button>
+  </section>
+
+  <script>
+  (() => {
+    const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const hoverOn = (panel) => {
+      panel.addEventListener("pointerenter", () => panel.classList.add("is-hover"));
+      panel.addEventListener("pointerleave", () => panel.classList.remove("is-hover"));
+    };
+    $$(".t-panel").forEach(hoverOn);
+    const local = (panel, e) => { const r = panel.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, r]; };
+
+    /* 01 Prospettiva */
+    const p1 = $("#p1"), field = $(".p1-field", p1);
+    const words = "Ascoltare|Legno|Luce|Misura|Riuso|Spazio|Disegnare|Materia|Luogo|Costruire|Dettaglio|Abitare".split("|");
+    const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+    words.concat(words).forEach((w, i) => {
+      const el = document.createElement("span");
+      el.className = "p1-w" + (i % 4 === 0 ? " m" : "") + (i % 6 === 3 ? " s" : "");
+      el.textContent = w;
+      const ang = rnd(i) * Math.PI * 2, rad = .5 + rnd(i + 40) * .45, z = -30 - rnd(i + 80) * 170;   // lontano dal titolo (poca profondita: non si ammassano al centro)
+      el.style.transform = `translate(-50%,-50%) translate3d(${Math.cos(ang) * rad * 46}vw, ${Math.sin(ang) * rad * 40}vh, ${z}px)`;
+      field.appendChild(el);
+    });
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    const loop = () => {
+      cx += (tx - cx) * .08; cy += (ty - cy) * .08;
+      field.style.transform = `rotateX(${(-cy * 14).toFixed(2)}deg) rotateY(${(cx * 18).toFixed(2)}deg)`;
+      raf = Math.abs(tx - cx) + Math.abs(ty - cy) > .002 ? requestAnimationFrame(loop) : 0;
+    };
+    p1.addEventListener("pointermove", (e) => { const [x, y, r] = local(p1, e); tx = x / r.width * 2 - 1; ty = y / r.height * 2 - 1; if (!raf) raf = requestAnimationFrame(loop); });
+    p1.addEventListener("pointerleave", () => { tx = ty = 0; if (!raf) raf = requestAnimationFrame(loop); });
+
+    /* 02 Tavolo da disegno */
+    const p2 = $("#p2"), grid2 = $(".p2-grid", p2);
+    p2.addEventListener("pointermove", (e) => { const [x, y] = local(p2, e); grid2.style.setProperty("--cx", x + "px"); grid2.style.setProperty("--cy", y + "px"); });
+
+    /* 03 Quota */
+    const p3 = $("#p3"), dim = $(".p3-dim", p3), [dl, da, db] = $$("line", dim), dt = $("text", dim), btn3 = $(".btn", p3);
+    const set = (l, a, b, c, d) => { l.setAttribute("x1", a); l.setAttribute("y1", b); l.setAttribute("x2", c); l.setAttribute("y2", d); };
+    p3.addEventListener("pointermove", (e) => {
+      const [x, y, r] = local(p3, e), b = btn3.getBoundingClientRect();
+      const bx = b.left + b.width / 2 - r.left, by = b.top + b.height / 2 - r.top, dx = x - bx, dy = y - by, d = Math.hypot(dx, dy);
+      dim.classList.toggle("on", d > 40); if (d <= 40) return;
+      const nx = -dy / d * 7, ny = dx / d * 7;
+      set(dl, bx, by, x, y); set(da, bx - nx, by - ny, bx + nx, by + ny); set(db, x - nx, y - ny, x + nx, y + ny);
+      const ang = Math.atan2(dy, dx) * 180 / Math.PI, flip = ang > 90 || ang < -90 ? 180 : 0, mx = (bx + x) / 2, my = (by + y) / 2;
+      dt.setAttribute("x", mx); dt.setAttribute("y", my); dt.setAttribute("transform", `rotate(${ang + flip} ${mx} ${my}) translate(0 -9)`);
+      dt.textContent = (d / 100).toFixed(2).replace(".", ",") + " m";
+    });
+    p3.addEventListener("pointerleave", () => dim.classList.remove("on"));
+
+    /* 04 Aggancio agli assi */
+    const p4 = $("#p4"), snap = $(".p4-snap", p4), axes = $(".p4-axes", p4), G = 80;
+    const drawAxes = () => {
+      const r = p4.getBoundingClientRect(); axes.innerHTML = "";
+      for (let i = 1; i * G < r.width; i++) { const a = document.createElement("span"); a.className = "p4-axis x"; a.style.left = i * G + "px"; a.textContent = String.fromCharCode(64 + i); axes.appendChild(a); }
+      for (let j = 1; j * G < r.height; j++) { const a = document.createElement("span"); a.className = "p4-axis y"; a.style.top = j * G + "px"; a.textContent = j; axes.appendChild(a); }
+    };
+    drawAxes(); addEventListener("resize", drawAxes);
+    p4.addEventListener("pointermove", (e) => {
+      const [x, y] = local(p4, e), i = Math.max(1, Math.round(x / G)), j = Math.max(1, Math.round(y / G));
+      snap.style.transform = `translate(${i * G}px, ${j * G}px)`;
+      $("span", snap).textContent = `${String.fromCharCode(64 + i)}${j}`;
+    });
+
+    /* 05 Quote altimetriche */
+    const p5 = $("#p5");
+    const tri = '<svg width="18" height="14" viewBox="0 0 18 14"><path d="M1 1h16L9 13z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M9 13L1 1h8z" fill="currentColor"/></svg>';
+    p5.addEventListener("click", (e) => {
+      if (e.target.closest(".p5-clear")) return;
+      const [x, y, r] = local(p5, e), h = (r.height / 2 - y) / 100;
+      const m = document.createElement("div"); m.className = "p5-mark";
+      m.style.left = x - 9 + "px"; m.style.top = y - 14 + "px";
+      m.innerHTML = tri + `<span>${h >= 0 ? "+" : "−"}${Math.abs(h).toFixed(2).replace(".", ",")}</span>`;
+      p5.appendChild(m);
+    });
+    $(".p5-clear", p5).addEventListener("click", () => $$(".p5-mark", p5).forEach((m) => m.remove()));
+  })();
+  </script>
+</body>
+</html>
