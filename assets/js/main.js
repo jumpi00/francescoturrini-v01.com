@@ -531,18 +531,39 @@
     }
   }
 
-  /* ---------- Footer: TURRINI si colora solo dove passa il mouse ---------- */
+  /* ---------- Footer: TURRINI si colora sotto il mouse con un cerchio "pixelato" (fatto di quadrati) ---------- */
   $$(".foot__wordbox").forEach((box) => {
     const word = $(".foot__word", box);
     if (!word || !finePointer) return;
-    // solo sopra la scritta (non in tutto il riquadro)
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#ff4a1c";
+    const CELL = 18, R = 8, SIZE = (2 * R + 1) * CELL;
+    // un disco di quadrati per ogni raggio 0..R (si costruisce una volta sola)
+    const disks = Array.from({ length: R + 1 }, (_, n) => {
+      let rects = "";
+      for (let i = 0; i <= 2 * R; i++) for (let j = 0; j <= 2 * R; j++) {
+        const dx = i - R, dy = j - R;
+        if (n > 0 && dx * dx + dy * dy <= n * n + n * .6) rects += `<rect x="${i * CELL}" y="${j * CELL}" width="${CELL}" height="${CELL}"/>`;
+      }
+      return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${SIZE}' height='${SIZE}' fill='${accent}' shape-rendering='crispEdges'>${rects}</svg>`)}")`;
+    });
+    let n = 0, target = 0, timer = 0, x = 0, y = 0;
+    const paint = () => {
+      word.style.backgroundImage = disks[n];
+      word.style.backgroundSize = `${SIZE}px ${SIZE}px`;
+      // centro agganciato alla griglia dei quadrati: i "pixel" restano fermi mentre il mouse si muove
+      const cx = Math.round(x / CELL) * CELL, cy = Math.round(y / CELL) * CELL;
+      word.style.backgroundPosition = `${cx - SIZE / 2}px ${cy - SIZE / 2}px`;
+    };
+    const step = () => {
+      if (n !== target) { n += n < target ? 1 : -1; paint(); timer = setTimeout(step, 28); } else timer = 0;
+    };
     word.addEventListener("pointermove", (e) => {
       const r = word.getBoundingClientRect();
-      word.style.setProperty("--fx", `${e.clientX - r.left}px`);
-      word.style.setProperty("--fy", `${e.clientY - r.top}px`);
-      box.classList.add("is-spot");
+      x = e.clientX - r.left; y = e.clientY - r.top;
+      target = R; paint();
+      if (!timer) step();
     });
-    word.addEventListener("pointerleave", () => box.classList.remove("is-spot"));
+    word.addEventListener("pointerleave", () => { target = 0; if (!timer) step(); });
   });
 
   /* ---------- Avvio ---------- */

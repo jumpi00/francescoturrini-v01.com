@@ -1204,3 +1204,9 @@ html[lang="it"] [data-l="en"], html[lang="en"] [data-l="it"] { display: none !im
 }
 .foot__wordbox:hover .foot__word { background-size: calc(var(--fr) * 2) calc(var(--fr) * 2); }
 .foot__wordbox .foot__word { display: table; margin-inline: auto; cursor: default; }
+
+/* TURRINI: lo sfondo (disco pixelato) lo disegna lo script; qui solo il ritaglio sulle lettere */
+.foot__wordbox .foot__word { background-image: none; background-repeat: no-repeat; transition: none; -webkit-background-clip: text; background-clip: text; }
+
+/* un po' meno vuoto tra Metodo e Contatti */
+@media (min-width: 769px) { .contact__stick { min-height: 80vh; min-height: 80svh; } }
