@@ -1440,3 +1440,17 @@ body.is-jumping main { opacity: 0; }
 .nf__plus--bl { left: var(--gut); bottom: 14px; } .nf__plus--br { right: var(--gut); bottom: 14px; }
 .nf__code { position: absolute; left: var(--gut); bottom: 36px; margin: 0; z-index: 1; font: 500 11px/1 var(--mono); letter-spacing: .12em; color: var(--muted); }
 @media (max-width: 768px) { .nf__text { font-size: clamp(24px, 7vw, 34px); } .nf__track span { -webkit-text-stroke-width: 1.2px; } }
+
+/* 404: tre colonne di cifre (centrale grande, laterali piu piccole e piu leggere) */
+.nf__digits { justify-content: space-between; }
+.nf__col { position: relative; height: 100%; overflow: hidden; display: flex; justify-content: center; }
+.nf__col--c { flex: 0 0 auto; }
+.nf__col--l, .nf__col--r { flex: 0 0 auto; width: min(26vw, 340px); }
+.nf__col--l .nf__track span, .nf__col--r .nf__track span { font-size: min(40vh, 26vw); -webkit-text-stroke-width: 1px; opacity: .55; }
+@media (max-width: 768px) { .nf__col--l, .nf__col--r { width: 22vw; } .nf__col--l .nf__track span, .nf__col--r .nf__track span { font-size: 30vw; opacity: .4; } }
+
+/* 404: le righette partono dopo i "+" e finiscono prima, senza sovrapporsi */
+.nf__tick { left: calc(var(--gut) + 22px); right: calc(var(--gut) + 22px); }
+
+/* 404: filtro per la deformazione delle cifre */
+.nf__fx { position: absolute; width: 0; height: 0; }
