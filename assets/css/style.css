@@ -1329,3 +1329,19 @@ body.is-framed .stage { transition: none; }
 
 /* lavori: spazio dopo l'ultimo riquadro, così il suo bordo destro resta visibile */
 .works__track::after { content: ""; flex: 0 0 1px; }
+
+/* niente scroll durante il caricamento */
+html:has(body.is-loading), body.is-loading { overflow: hidden; }
+body.is-loading { touch-action: none; overscroll-behavior: none; }
+/* quando si aprono le due linee, la linea centrale (con la %) sparisce subito: niente banda rossa al centro */
+.loader__scan { transition: none !important; }
+
+/* Lavori: "Salta i progetti" sotto il contatore */
+.works__aside { grid-column: 10 / span 3; justify-self: end; align-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
+.works__aside .works__count { grid-column: auto; }
+.works__skip { display: inline-flex; align-items: center; gap: 10px; font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); text-decoration: none; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+.works__skip:hover { color: var(--accent); border-color: currentColor; }
+.works__skip svg { transition: transform .35s var(--ease); }
+.works__skip:hover svg { transform: translateY(3px); }
+@media (max-width: 1024px) { .works__aside { grid-column: 9 / span 4; } }
+@media (max-width: 768px) { .works__skip { display: none; } }

@@ -441,6 +441,9 @@
       el.classList.toggle("done", k >= 1);
     };
     document.body.classList.add("is-heron");
+    // durante il caricamento la pagina resta ferma in cima
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    scrollTo(0, 0);
 
     const t0 = performance.now();
     const frame = (now) => {

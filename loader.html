@@ -36,7 +36,7 @@
     /* linea di scansione con percentuale */
     .L-scan { position: absolute; left: 0; height: 1px; background: var(--accent); width: 0; top: 0; }
     .L-pct { position: absolute; left: var(--gut); font: 500 11px/1 var(--mono); letter-spacing: .08em; color: var(--accent); font-variant-numeric: tabular-nums; }
-    .L-scan, .L-pct { transition: opacity .35s; }
+    .L-scan, .L-pct { transition: none; }   /* spariscono subito quando si apre la fascia */
     /* le due linee della fascia, che diventano i bordi della pagina */
     .L-edge { position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--accent); opacity: 0; will-change: transform; transition: background-color .5s var(--ease), height .5s var(--ease); }
     .L.is-frame .L-edge { height: 1px; }
