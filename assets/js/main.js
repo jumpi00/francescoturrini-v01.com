@@ -536,7 +536,7 @@
     const word = $(".foot__word", box);
     if (!word || !finePointer) return;
     const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#ff4a1c";
-    const CELL = 18, R = 8, SIZE = (2 * R + 1) * CELL;
+    const CELL = 20, R = 12, SIZE = (2 * R + 1) * CELL;
     // un disco di quadrati per ogni raggio 0..R (si costruisce una volta sola)
     const disks = Array.from({ length: R + 1 }, (_, n) => {
       let rects = "";
@@ -555,7 +555,7 @@
       word.style.backgroundPosition = `${cx - SIZE / 2}px ${cy - SIZE / 2}px`;
     };
     const step = () => {
-      if (n !== target) { n += n < target ? 1 : -1; paint(); timer = setTimeout(step, 28); } else timer = 0;
+      if (n !== target) { n += n < target ? 1 : -1; paint(); timer = setTimeout(step, 22); } else timer = 0;
     };
     word.addEventListener("pointermove", (e) => {
       const r = word.getBoundingClientRect();
