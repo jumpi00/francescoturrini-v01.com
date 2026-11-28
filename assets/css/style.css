@@ -833,3 +833,6 @@ a.foot__b { color: var(--fg); white-space: nowrap; }
 /* respiro tra la foto e i numeri */
 .stats { padding-top: clamp(40px, 5vw, 80px); }
 @media (max-width: 768px) { .stats { padding-top: 32px; } }
+
+/* meno vuoto tra numeri e Lavori: lo spazio lo dà già il margine sotto l'header della sezione fissata */
+@media (min-width: 769px) { .stats { padding-bottom: 0; } }
