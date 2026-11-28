@@ -1315,3 +1315,10 @@ body.is-framed .stage { transition: none; }
   .foot__b { padding: 9px 12px; }
   .foot__legal > * { padding: 9px 12px; }
 }
+
+/* note della casa: arancio più chiaro (contrasto testo 10,3:1, AAA) e spostamento verticale per non sovrapporsi */
+.note { --note-bg: #ffa98c; background: var(--note-bg); color: var(--ink); translate: 0 var(--dy, 0px); }
+.note.is-open { transition: opacity .35s var(--ease), transform .45s var(--ease), translate .35s var(--ease); }
+.note.is-measure { opacity: 0 !important; transition: none !important; }
+.note__code { opacity: 1; }
+.note__x { border-color: rgba(15,15,14,.5); }

@@ -477,12 +477,29 @@
   if (stage) {
     const art = $(".stage__art", stage), sel = $(".select", stage), found = new Set();
     const spots = $$(".spot", stage);
+    // le note aperte non si sovrappongono: se serve, quella nuova scorre in su o in giu del minimo indispensabile
+    const placeNote = (note) => {
+      if (matchMedia("(max-width: 768px)").matches) { note.style.removeProperty("--dy"); return; }
+      const others = $$(".note.is-open", stage).filter((o) => o !== note).map((o) => o.getBoundingClientRect());
+      note.style.setProperty("--dy", "0px");
+      // posizione finale senza animazione, per misurarla
+      const tr = note.style.transition; note.style.transition = "none"; note.classList.add("is-open", "is-measure");
+      const r = note.getBoundingClientRect();
+      note.classList.remove("is-open", "is-measure"); void note.offsetWidth; note.style.transition = tr;
+      const GAP = 12, hit = (dy) => others.some((o) => r.left < o.right + GAP && r.right > o.left - GAP && r.top + dy < o.bottom + GAP && r.bottom + dy > o.top - GAP);
+      if (!hit(0)) return;
+      for (let d = 8; d < 600; d += 8) {
+        if (!hit(d)) { note.style.setProperty("--dy", `${d}px`); return; }
+        if (!hit(-d)) { note.style.setProperty("--dy", `${-d}px`); return; }
+      }
+    };
     const openNote = (n, on = true) => {
       const note = $(`.note[data-note="${n}"]`, stage), spot = $(`.spot[data-spot="${n}"]`, stage);
       // su schermi piccoli una nota alla volta
       if (on && matchMedia("(max-width: 768px)").matches) {
         $$(".note.is-open", stage).forEach((o) => { if (o !== note) { o.classList.toggle("is-open", false); $(`.spot[data-spot="${o.dataset.note}"]`, stage).setAttribute("aria-expanded", "false"); } });
       }
+      if (on) placeNote(note);
       note.classList.toggle("is-open", on);
       spot.setAttribute("aria-expanded", String(on));
       if (on && !found.has(n)) {
