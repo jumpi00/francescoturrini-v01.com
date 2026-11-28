@@ -1125,3 +1125,6 @@ html[lang="it"] [data-l="en"], html[lang="en"] [data-l="it"] { display: none !im
 .pointer.no-coord .pointer__coord { display: none; }
 /* scia del cursore */
 .trail { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 89; }
+
+/* pulsanti a riquadro: sempre con il fondo pieno, così sopra la pianta/griglia restano leggibili */
+.btn, .statement__row .link-arrow, .card--end .link-arrow { background-color: var(--bg); }
