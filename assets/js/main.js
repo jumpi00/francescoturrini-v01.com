@@ -414,12 +414,40 @@
       if (k < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(() => requestAnimationFrame(() => { stage.classList.remove("is-drawing"); requestAnimationFrame(tick); }));
-    setTimeout(() => {
+    const finish = () => {
       store.sset("ft-drawn", "1");
       document.body.classList.remove("is-loading");
       paths.forEach((p) => { p.style.transitionDelay = ""; p.style.transitionDuration = ""; });
       resolve();
-    }, total + 250);
+    };
+    // fine caricamento (stile Heron): il render si apre come una fascia che parte dalla linea arancio
+    const reveal = () => {
+      const svg = $("svg.draw", stage), layers = $$(".draw__render, .draw__shade", stage);
+      if (seen || !svg || !loader) return finish();
+      const NS = "http://www.w3.org/2000/svg";
+      let defs = $("defs", svg); if (!defs) { defs = document.createElementNS(NS, "defs"); svg.prepend(defs); }
+      const cp = document.createElementNS(NS, "clipPath"); cp.id = "revealClip";
+      const rect = document.createElementNS(NS, "rect"); rect.setAttribute("x", "-50"); rect.setAttribute("width", "1700");
+      cp.appendChild(rect); defs.appendChild(cp);
+      layers.forEach((g) => g.setAttribute("clip-path", "url(#revealClip)"));
+      document.body.classList.add("is-revealing");
+      const hr = $(".hero").getBoundingClientRect(), ar = art.getBoundingClientRect();
+      const top = $(".loader__band--t", loader), bot = $(".loader__band--b", loader);
+      const cy = 760 * .52, scale = ar.height / 760, offY = ar.top - hr.top;
+      const dur = 1100, t1 = performance.now(), ease = (x) => 1 - Math.pow(1 - x, 3);
+      const frame = (now) => {
+        const k = ease(Math.min(1, (now - t1) / dur)), half = k * 760 * .62;
+        rect.setAttribute("y", (cy - half).toFixed(1)); rect.setAttribute("height", (half * 2).toFixed(1));
+        if (top) top.style.transform = `translateY(${(offY + (cy - half) * scale).toFixed(1)}px)`;
+        if (bot) bot.style.transform = `translateY(${(offY + (cy + half) * scale).toFixed(1)}px)`;
+        if (k < 1) return requestAnimationFrame(frame);
+        layers.forEach((g) => g.removeAttribute("clip-path")); cp.remove();
+        document.body.classList.remove("is-revealing");
+        finish();
+      };
+      requestAnimationFrame(frame);
+    };
+    setTimeout(reveal, total + 150);
   });
 
   /* Gioco: trascina per selezionare un'area e trovare i dettagli */
@@ -565,6 +593,44 @@
     });
     word.addEventListener("pointerleave", () => { target = 0; if (!timer) step(); });
   });
+
+  /* ---------- Menu: al passaggio la cella si riempie di nero "a pixel" (stile Heron) ---------- */
+  if (finePointer && !reduced) {
+    $$(".nav a:not(.nav__cta-mobile)").forEach((a) => {
+      const cv = document.createElement("canvas"); cv.className = "nav__px"; cv.setAttribute("aria-hidden", "true");
+      a.prepend(cv);
+      const ctx = cv.getContext("2d"), CELL = 7;
+      let order = [], cols = 0, rows = 0, p = 0, target = 0, raf = 0, last = 0, color = "#0f0f0e";
+      const setup = () => {
+        const r = a.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+        cv.width = Math.ceil(r.width * dpr); cv.height = Math.ceil(r.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cols = Math.ceil(r.width / CELL); rows = Math.ceil(r.height / CELL);
+        order = Array.from({ length: cols * rows }, (_, i) => i);
+        for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      };
+      const draw = () => {
+        ctx.clearRect(0, 0, cols * CELL, rows * CELL);
+        ctx.fillStyle = color;
+        const n = Math.round(p * order.length);
+        for (let i = 0; i < n; i++) { const c = order[i]; ctx.fillRect((c % cols) * CELL, Math.floor(c / cols) * CELL, CELL, CELL); }
+        a.classList.toggle("is-px", p > .55);
+      };
+      const loop = (now) => {
+        const dt = Math.min(50, now - (last || now)); last = now;
+        p += Math.sign(target - p) * dt / 260;                 // ~0,26 s per riempire o svuotare
+        if ((target === 1 && p >= 1) || (target === 0 && p <= 0)) { p = target; draw(); raf = 0; last = 0; return; }
+        draw(); raf = requestAnimationFrame(loop);
+      };
+      a.addEventListener("pointerenter", () => {
+        if (!order.length) setup();
+        color = getComputedStyle(document.body).getPropertyValue("--fg").trim() || color;
+        target = 1; if (!raf) raf = requestAnimationFrame(loop);
+      });
+      a.addEventListener("pointerleave", () => { target = 0; if (!raf) raf = requestAnimationFrame(loop); });
+      addEventListener("resize", () => { order = []; });
+    });
+  }
 
   /* ---------- Avvio ---------- */
   const arrow = '<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';

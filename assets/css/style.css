@@ -1214,3 +1214,19 @@ html[lang="it"] [data-l="en"], html[lang="en"] [data-l="it"] { display: none !im
 /* Contatti di nuovo alta esattamente quanto lo schermo */
 .contact__stick, .finale .contact .contact__stick { min-height: 100vh; min-height: 100svh; }
 @media (min-width: 769px) { .contact__stick { min-height: 100vh; min-height: 100svh; } }
+
+/* ================= Loader: apertura del render a fascia (stile Heron) ================= */
+body.is-revealing .draw__render, body.is-revealing .draw__shade { opacity: 1 !important; transition: none !important; }
+body.is-revealing .draw__shade { opacity: .55 !important; }
+.loader__band { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--accent); opacity: 0; transition: opacity .3s; }
+body.is-revealing .loader__band { opacity: .8; }
+body.is-revealing .loader__scan { opacity: 0; transition: opacity .3s; }
+
+/* ================= Menu: riempimento a pixel al passaggio ================= */
+.nav a > * { position: relative; z-index: 1; }
+.nav a .nav__px { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.nav a::after { z-index: 2; }
+.nav a.is-px, .nav a.is-px .n { color: var(--bg); }
+.nav a { transition: color .15s; }
+@media (hover: hover) { .nav a:hover::after { transform: scaleX(0); } .nav a.is-active::after { transform: scaleX(1); } }
+@media (max-width: 900px) { .nav a .nav__px { display: none; } }
