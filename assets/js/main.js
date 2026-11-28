@@ -472,29 +472,6 @@
     strip.scrollBy({ left: (b.dataset.dir === "next" ? 1 : -1) * strip.clientWidth * .7, behavior: reduced ? "auto" : "smooth" });
   }));
 
-  /* ---------- Contatti: foto sparse che si muovono con il mouse (stile dillo.studio) ---------- */
-  const contactSec = $(".contact"), floats = $$(".contact__floats .fl");
-  if (contactSec && floats.length && !reduced && matchMedia("(hover: hover)").matches) {
-    const depth = [1.1, .7, 1.4, .9, 1.2, .6];
-    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
-    const loop = () => {
-      cx += (tx - cx) * .08; cy += (ty - cy) * .08;
-      floats.forEach((f, i) => {
-        const d = depth[i % depth.length];
-        f.style.setProperty("--mx", `${(cx * 46 * d).toFixed(1)}px`);
-        f.style.setProperty("--my", `${(cy * 34 * d).toFixed(1)}px`);
-        f.style.setProperty("--mr", `${(cx * 4 * d).toFixed(2)}deg`);
-      });
-      raf = Math.abs(tx - cx) + Math.abs(ty - cy) > .001 ? requestAnimationFrame(loop) : 0;
-    };
-    contactSec.addEventListener("pointermove", (e) => {
-      const r = contactSec.getBoundingClientRect();
-      tx = (e.clientX - r.left) / r.width * 2 - 1; ty = (e.clientY - r.top) / r.height * 2 - 1;
-      if (!raf) raf = requestAnimationFrame(loop);
-    });
-    contactSec.addEventListener("pointerleave", () => { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(loop); });
-  }
-
   /* ---------- Avvio ---------- */
   const arrow = '<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
   const fillSite = () => $$("[data-site]").forEach((el) => {

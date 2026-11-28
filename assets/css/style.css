@@ -985,3 +985,20 @@ a.foot__b { color: var(--fg); white-space: nowrap; }
 @media (max-width: 1280px) { .hero__bar { grid-template-columns: minmax(0, 4.8fr) minmax(0, 4.2fr) minmax(0, 2fr); } }
 @media (max-width: 1024px) { .hero__bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media (max-width: 768px) { .hero__bar { grid-template-columns: 1fr; } }
+
+/* testo sotto il titolo: stesse colonne della barra della hero (nome | testo | pulsante) */
+@media (min-width: 1025px) {
+  .statement__row { grid-template-columns: minmax(0, 5.6fr) minmax(0, 4fr) minmax(0, 2fr); gap: 0; margin-inline: calc(var(--gut) * -1); }
+  .statement__row > * { padding-inline: var(--gut); }
+  .statement__row > .link-arrow { margin-inline: 0 var(--gut); padding-left: 16px; justify-self: stretch; gap: 12px; }
+}
+@media (min-width: 1025px) and (max-width: 1280px) {
+  .statement__row { grid-template-columns: minmax(0, 4.8fr) minmax(0, 4.2fr) minmax(0, 2fr); }
+}
+/* progetti: foto tutte uguali anche quando il nome va su due righe */
+@media (min-width: 769px) {
+  .card__title { min-height: 2.2em; }
+}
+
+/* contatti: pulsante centrato sotto il testo (niente piu foto sparse) */
+.contact__cta { align-self: center !important; grid-column: auto; }
