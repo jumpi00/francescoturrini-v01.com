@@ -95,7 +95,7 @@
       }
     }
     if (document.body.dataset.page === "project") { renderProject(); }
-    document.title = document.body.dataset.page === "project" && current ? `${L(current.title)} — ${SITE.name}` : t("meta.title");
+    document.title = document.body.dataset.page === "project" && current ? `${L(current.title)} — ${SITE.name}` : document.body.dataset.page === "legal" ? `${t("footer.legal")} — ${SITE.name}` : t("meta.title");
     splitAll();
     waveLinks();
     requestAnimationFrame(() => { measureWorks(); onScroll(); });
@@ -470,6 +470,13 @@
   $$(".p-gallery__nav button").forEach((b) => b.addEventListener("click", () => {
     const strip = $(".p-gallery__strip");
     strip.scrollBy({ left: (b.dataset.dir === "next" ? 1 : -1) * strip.clientWidth * .7, behavior: reduced ? "auto" : "smooth" });
+  }));
+
+  /* ---------- Pagina legale: cancella le preferenze salvate ---------- */
+  $$("[data-reset-prefs]").forEach((b) => b.addEventListener("click", () => {
+    try { localStorage.removeItem("ft-lang"); } catch {}
+    try { sessionStorage.removeItem("ft-drawn"); } catch {}
+    $$("[data-reset-done]").forEach((el) => { el.hidden = false; });
   }));
 
   /* ---------- Avvio ---------- */
