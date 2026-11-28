@@ -400,7 +400,7 @@
 
     /* ---- prima visita: caricamento ricostruito sul video di riferimento (vedi loader.html) ---- */
     const SPEED = 1.8;                         // velocita generale
-    const T0 = 900, DRAW = 7500, T1 = T0 + DRAW, T2 = T1 + 200, OPEN = 900;
+    const T0 = 900, DRAW = 7500, T1 = T0 + DRAW, T2 = T1 + 200, OPEN = 1300;
     const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
     const easeIO = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     const easeO = (x) => 1 - Math.pow(1 - x, 3), easeQ = (x) => 1 - Math.pow(1 - x, 4);
@@ -459,7 +459,7 @@
       logNums.forEach((el, i) => { el.style.opacity = tt > T0 + 2800 + i * 560 ? 1 : 0; });
       loader.classList.toggle("is-out", tt > T1);
       // fascia
-      const o = easeQ(clamp((tt - T2) / OPEN));
+      const o = easeO(clamp((tt - T2) / OPEN));   // apertura un po' piu lunga e morbida
       const yT = scanY - 24 + (frameT - (scanY - 24)) * (tt < T2 ? 0 : o);
       const yB = scanY + 24 + (frameB - (scanY + 24)) * (tt < T2 ? 0 : o);
       eT.style.opacity = eB.style.opacity = tt >= T2 ? 1 : 0;

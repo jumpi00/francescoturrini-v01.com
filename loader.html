@@ -159,7 +159,7 @@
     const DRAW = 7500;         // da 0% a 100%
     const T1 = T0 + DRAW;      // 100%
     const T2 = T1 + 200;       // apertura della fascia
-    const OPEN = 900;          // durata apertura (≈0,5 s reali)
+    const OPEN = 1300;         // durata apertura (≈0,7 s reali)
     const T3 = T2 + OPEN + 150; // testata e barra
 
     // fascia: una copia del disegno finito (con il render) sopra quello in costruzione,
@@ -218,7 +218,7 @@
       $$(".L-log b").forEach((b, i) => { b.style.opacity = t > T0 + 2800 + i * 560 ? 1 : 0; });
       L.classList.toggle("is-out", t > T1);
       // fascia che si apre dalla linea arancio verso i bordi della pagina
-      const o = easeQ(clamp((t - T2) / OPEN));
+      const o = easeO(clamp((t - T2) / OPEN));
       const yT = t < T2 ? geo.scanY - 24 : geo.scanY - 24 + (geo.frameT - (geo.scanY - 24)) * o;
       const yB = t < T2 ? geo.scanY + 24 : geo.scanY + 24 + (geo.frameB - (geo.scanY + 24)) * o;
       const vis = t >= T2 ? 1 : 0;

@@ -1383,3 +1383,11 @@ body.is-loading { touch-action: none; overscroll-behavior: none; }
    (sul bianco diventano arancio, sul fondo scuro restano invisibili) */
 .works__swipe .sw-o { display: none !important; }
 .works__swipe .sw-px { position: absolute; left: 0; top: 0; pointer-events: none; mix-blend-mode: darken; }
+
+/* Lavori, testata: filtri allineati a destra col contatore; "Salta i progetti" sulla linea di base del 01 / 06 */
+@media (min-width: 769px) {
+  .works__head .filters { grid-column: 5 / -1; grid-row: 2; justify-content: flex-end; justify-self: end; }
+  .works__head .works__aside { grid-column: 7 / -1; grid-row: 3; justify-self: end; align-self: last baseline; margin-top: 18px; }
+  .works__head .works__skip { grid-column: 1 / span 6; grid-row: 3; align-self: last baseline; margin-top: 18px; }
+}
+@media (min-width: 769px) { .works__head .works__skip { position: relative; top: 3px; } }
