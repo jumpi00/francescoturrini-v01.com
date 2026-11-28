@@ -16,7 +16,7 @@
     .L { position: fixed; inset: 0; background: var(--bg); color: var(--fg); --head: 72px; --bar: 150px; }
     /* testata (compare alla fine) */
     .L-head { position: absolute; left: 0; right: 0; top: 0; height: var(--head); display: grid; grid-template-columns: auto 1fr repeat(4, clamp(110px, 10vw, 180px)) clamp(140px, 12vw, 210px); }
-    .L-cell { position: relative; padding: 12px 14px; border-left: 1px solid var(--line); font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; display: flex; justify-content: space-between; opacity: 0; transform: translateY(-6px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+    .L-cell { position: relative; padding: 12px 14px; border-left: 1px solid var(--line); font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; display: flex; justify-content: space-between; opacity: 0; transform: translateY(-6px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
     .L-cell .n { color: var(--muted); font-size: 11px; }
     .L-cell.on { opacity: 1; transform: none; }
     .L-brand { display: flex; align-items: center; gap: 12px; padding: 0 var(--gut); border-left: 0; border-right: 1px solid var(--line); text-transform: none; letter-spacing: -.02em; font: 600 15px/1 var(--sora); justify-content: flex-start; }
@@ -55,18 +55,19 @@
     .L-log b { font-weight: 500; color: var(--accent); margin-right: 8px; }
     .L-type { color: var(--muted); }
     .L-type.done { color: var(--fg); transition: color .4s; }
-    .L-out { transition: opacity .45s var(--ease); }
+    .L-out { transition: opacity .8s var(--ease); }
     .L.is-out .L-out { opacity: 0; }
     /* barra in basso (compare alla fine) */
     .L-bar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--bar); display: grid; grid-template-columns: minmax(0, 5.6fr) minmax(0, 4fr) minmax(0, 2fr); }
     .L-bar > * { padding: 18px var(--gut); }
     .L-bar > * + * { border-left: 1px solid var(--line); }
     .L-bar h1 { margin: 0; align-self: end; font: 600 clamp(48px, 6.4vw, 110px)/.9 var(--sora); letter-spacing: -.05em; overflow: hidden; }
-    .L-bar h1 i { display: block; font-style: normal; transform: translateY(125%); transition: transform 1s var(--ease); }
+    .L-bar h1 i { display: block; font-style: normal; transform: translateY(125%); transition: transform 1.4s var(--ease); }
     .L-bar p { margin: 0; font-size: 15px; line-height: 1.45; max-width: 46ch; opacity: 0; transition: opacity .7s var(--ease) .15s; }
     .L-bar a { position: relative; color: var(--accent); text-decoration: none; font: 500 13px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; opacity: 0; transition: opacity .7s var(--ease) .25s; }
     .L-bar a svg { position: absolute; right: 14px; bottom: 14px; }
-    .L.is-bar .L-bar h1 i { transform: none; }
+    .L-bar h1 i { opacity: 0; }
+    .L.is-bar .L-bar h1 i { transform: none; opacity: 1; transition: transform 1.4s var(--ease), opacity .6s var(--ease); }
     .L.is-bar .L-bar p, .L.is-bar .L-bar a { opacity: 1; }
     .L-bar > * + * { border-left-color: transparent; transition: border-color .6s; }
     .L.is-bar .L-bar > * + * { border-left-color: var(--line); }
@@ -146,12 +147,12 @@
     const easeO = (x) => 1 - Math.pow(1 - x, 3);
 
     // tempi (ms) ricavati dal video
-    const T0 = 600;            // pagina vuota
-    const DRAW = 4600;         // da 0% a 100%
+    const T0 = 900;            // pagina vuota
+    const DRAW = 7500;         // da 0% a 100%
     const T1 = T0 + DRAW;      // 100%
-    const T2 = T1 + 250;       // apertura della fascia
-    const OPEN = 950;          // durata apertura
-    const T3 = T2 + OPEN + 150; // testata e barra
+    const T2 = T1 + 450;       // apertura della fascia
+    const OPEN = 1500;          // durata apertura
+    const T3 = T2 + OPEN + 300; // testata e barra
 
     // clip del render (fascia)
     let defs = $("defs", svg); if (!defs) { defs = document.createElementNS(NS, "defs"); svg.prepend(defs); }
@@ -168,7 +169,7 @@
     const prepare = () => {
       const bb = paths.map((p) => { try { return p.getBBox(); } catch { return { x: 0, width: 0 }; } });
       const minX = Math.min(...bb.map((b) => b.x)), maxX = Math.max(...bb.map((b) => b.x + b.width)), span = maxX - minX || 1;
-      plan = paths.map((p, i) => ({ p, start: T0 + 250 + ((bb[i].x - minX) / span) * (DRAW - 1100) + Math.random() * 380, dur: 380 + Math.random() * 420 }));
+      plan = paths.map((p, i) => ({ p, start: T0 + 250 + ((bb[i].x - minX) / span) * (DRAW - 1500) + Math.random() * 550, dur: 600 + Math.random() * 600 }));
     };
 
     // posizioni a schermo
@@ -199,11 +200,11 @@
       scan.style.width = `${(p * 100).toFixed(2)}%`;
       scan.style.opacity = pct.style.opacity = t < T0 ? 0 : t > T2 ? 0 : 1;
       // titolo e scheda
-      titleLines.forEach((el, i) => { const k = easeO(clamp((t - T0 - 150 - i * 140) / 700)); el.style.transform = `translateY(${(1 - k) * 105}%)`; });
-      $(".L-info .w").style.setProperty("--u", `${clamp((t - T0 - 250) / 600) * 100}%`);
-      types.forEach((el, i) => typeAt(el, (t - T0 - 200 - i * 330) / 380));
-      logTypes.forEach((el, i) => typeAt(el, (t - T0 - 1700 - i * 360) / 300));
-      $$(".L-log b").forEach((b, i) => { b.style.opacity = t > T0 + 1700 + i * 360 ? 1 : 0; });
+      titleLines.forEach((el, i) => { const k = easeO(clamp((t - T0 - 250 - i * 220) / 1000)); el.style.transform = `translateY(${(1 - k) * 105}%)`; });
+      $(".L-info .w").style.setProperty("--u", `${clamp((t - T0 - 400) / 900) * 100}%`);
+      types.forEach((el, i) => typeAt(el, (t - T0 - 400 - i * 560) / 600));
+      logTypes.forEach((el, i) => typeAt(el, (t - T0 - 2800 - i * 560) / 460));
+      $$(".L-log b").forEach((b, i) => { b.style.opacity = t > T0 + 2800 + i * 560 ? 1 : 0; });
       L.classList.toggle("is-out", t > T1);
       // fascia che si apre dalla linea arancio verso i bordi della pagina
       const o = easeIO(clamp((t - T2) / OPEN));
@@ -218,10 +219,10 @@
       L.classList.toggle("is-frame", t > T2 + OPEN + 100);
       L.classList.toggle("is-end", t > T2 + OPEN);
       const cells = [$(".L-cta"), $(".L-brand"), ...$$(".L-nav"), $(".L-gap")];
-      cells.forEach((c, i) => c.classList.toggle("on", t > T3 + (i === 0 ? 0 : 260 + i * 90)));
-      L.classList.toggle("is-bar", t > T3 + 300);
+      cells.forEach((c, i) => c.classList.toggle("on", t > T3 + (i === 0 ? 0 : 420 + i * 140)));
+      L.classList.toggle("is-bar", t > T3 + 500);
       if (FREEZE !== null) return;
-      if (t < T3 + 1500) raf = requestAnimationFrame(frame);
+      if (t < T3 + 2200) raf = requestAnimationFrame(frame);
       else { L.classList.add("is-done"); raf = 0; }
     };
     const play = () => {
