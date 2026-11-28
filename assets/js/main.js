@@ -284,7 +284,7 @@
     if (scrubEl) {
       const ws = scrubEl.querySelectorAll(".w");
       if (ws.length) {
-        const from = innerHeight * .88, span = innerHeight * .34; // una parola si accende risalendo dall'88% al 54% dello schermo
+        const mob = innerWidth <= 768, from = innerHeight * (mob ? .96 : .88), span = innerHeight * (mob ? .62 : .34); // una parola si accende risalendo dall'88% al 54% dello schermo
         ws.forEach((w) => {
           const top = w.getBoundingClientRect().top;
           const k = reduced ? 1 : Math.min(1, Math.max(0, (from - top) / span));
@@ -312,14 +312,7 @@
   const fitArt = () => {
     const art = stage && $(".stage__art", stage), bar = stage && $(".stage__bar", stage);
     if (!art) return;
-    if (innerWidth <= 768) {
-      art.style.width = ""; art.style.marginLeft = "";
-      const sw = stage.clientWidth, avail = stage.clientHeight - (bar ? bar.offsetHeight : 0) - 30;
-      const w = Math.max(sw * .8, Math.min(sw * 1.3, avail * 1600 / 760));
-      art.style.width = `${Math.round(w)}px`;
-      art.style.marginLeft = `${Math.round((sw - w) / 2)}px`;
-      return;
-    }
+    if (innerWidth <= 768) { art.style.width = ""; art.style.marginLeft = ""; return; }
     const avail = stage.clientHeight - (bar ? bar.offsetHeight : 0) - 46; // margini sopra/sotto il disegno
     art.style.width = `${Math.max(320, Math.min(stage.clientWidth, avail * 1600 / 760))}px`;
   };
@@ -335,6 +328,15 @@
       return resolve();
     }
     if (seen) document.body.classList.toggle("is-loading", false);
+    if (innerWidth <= 768) {
+      document.body.classList.remove("is-loading");
+      stage.classList.add("is-wipe");
+      stage.classList.remove("is-drawing");
+      requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add("is-wiped")));
+      store.sset("ft-drawn", "1");
+      setTimeout(() => { stage.classList.remove("is-wipe", "is-wiped"); resolve(); }, 1700);
+      return;
+    }
     fitArt();
     const paths = $$(".draw__lines path", stage);
     const total = seen ? 1400 : 3200;              // al secondo giro piu veloce
@@ -468,6 +470,29 @@
     const strip = $(".p-gallery__strip");
     strip.scrollBy({ left: (b.dataset.dir === "next" ? 1 : -1) * strip.clientWidth * .7, behavior: reduced ? "auto" : "smooth" });
   }));
+
+  /* ---------- Contatti: foto sparse che si muovono con il mouse (stile dillo.studio) ---------- */
+  const contactSec = $(".contact"), floats = $$(".contact__floats .fl");
+  if (contactSec && floats.length && !reduced && matchMedia("(hover: hover)").matches) {
+    const depth = [1.1, .7, 1.4, .9, 1.2, .6];
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    const loop = () => {
+      cx += (tx - cx) * .08; cy += (ty - cy) * .08;
+      floats.forEach((f, i) => {
+        const d = depth[i % depth.length];
+        f.style.setProperty("--mx", `${(cx * 46 * d).toFixed(1)}px`);
+        f.style.setProperty("--my", `${(cy * 34 * d).toFixed(1)}px`);
+        f.style.setProperty("--mr", `${(cx * 4 * d).toFixed(2)}deg`);
+      });
+      raf = Math.abs(tx - cx) + Math.abs(ty - cy) > .001 ? requestAnimationFrame(loop) : 0;
+    };
+    contactSec.addEventListener("pointermove", (e) => {
+      const r = contactSec.getBoundingClientRect();
+      tx = (e.clientX - r.left) / r.width * 2 - 1; ty = (e.clientY - r.top) / r.height * 2 - 1;
+      if (!raf) raf = requestAnimationFrame(loop);
+    });
+    contactSec.addEventListener("pointerleave", () => { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(loop); });
+  }
 
   /* ---------- Avvio ---------- */
   const arrow = '<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
