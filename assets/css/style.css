@@ -1067,3 +1067,35 @@ html[lang="it"] [data-l="en"], html[lang="en"] [data-l="it"] { display: none !im
 
 /* puntini del riquadro TURRINI allineati al centro delle crocette (y = 9px) e compresi tra le due */
 .foot__wordbox { background-position: 22px 9px; background-size: calc(100% - 44px) 1px; }
+
+/* ================= Contatti: parole nello spazio (stile santalarch) ================= */
+.finale .contact, .contact { display: block; height: 280vh; height: 280svh; min-height: 0; padding: 0; overflow: visible; }
+.contact__stick { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; place-items: center; overflow: hidden; padding: calc(var(--head-h) + 24px) var(--gut) 48px; text-align: center; }
+.contact__words { position: absolute; inset: 0; perspective: 900px; transform-style: preserve-3d; pointer-events: none; }
+.cw { position: absolute; left: 50%; top: 50%; white-space: nowrap; font: 500 clamp(28px, 3.6vw, 64px)/1 var(--sora); letter-spacing: -.03em; color: var(--fg); will-change: transform, opacity; }
+.cw--mute { color: var(--muted); }
+.cw--small { font: 500 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.contact__center { position: relative; z-index: 3; opacity: 0; will-change: transform, opacity; }
+/* tavolo da disegno che compare sotto il mouse */
+.contact__board { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .4s;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 40px 40px; background-position: center;
+  -webkit-mask-image: radial-gradient(circle 190px at var(--cx, 50%) var(--cy, 50%), #000 0%, transparent 100%);
+          mask-image: radial-gradient(circle 190px at var(--cx, 50%) var(--cy, 50%), #000 0%, transparent 100%); }
+.contact__stick.is-hover .contact__board { opacity: 1; }
+.contact__dim { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; overflow: visible; opacity: 0; transition: opacity .25s; }
+.contact__dim.is-on { opacity: 1; }
+.contact__dim line { stroke: var(--accent); stroke-width: 1; }
+.contact__dim .d-l { stroke-dasharray: 4 4; }
+.contact__dim text { fill: var(--accent); font: 500 11px var(--mono); letter-spacing: .08em; text-anchor: middle; }
+@media (max-width: 768px) {
+  .finale .contact, .contact { height: 220svh; }
+  .contact__stick { padding: calc(var(--head-h) + 12px) var(--gut) 24px; }
+  .cw { font-size: clamp(22px, 7vw, 34px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finale .contact, .contact { height: auto; }
+  .contact__stick { position: relative; min-height: 100svh; }
+  .contact__words { display: none; }
+  .contact__center { opacity: 1 !important; transform: none !important; }
+}

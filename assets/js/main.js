@@ -98,6 +98,7 @@
     document.title = document.body.dataset.page === "project" && current ? `${L(current.title)} — ${SITE.name}` : document.body.dataset.page === "legal" ? `${t("footer.legal")} — ${SITE.name}` : t("meta.title");
     splitAll();
     waveLinks();
+    document.dispatchEvent(new Event("ft:lang"));
     requestAnimationFrame(() => { measureWorks(); onScroll(); });
   };
   $$(".lang button").forEach((b) =>
@@ -478,6 +479,93 @@
     try { sessionStorage.removeItem("ft-drawn"); } catch {}
     $$("[data-reset-done]").forEach((el) => { el.hidden = false; });
   }));
+
+  /* ---------- Contatti: parole nello spazio allo scroll (stile santalarch) + tavolo da disegno col mouse ---------- */
+  const cSec = $(".contact"), cWords = $(".contact__words"), cCenter = $(".contact__center");
+  if (cSec && cWords && document.body.dataset.page === "home") {
+    const mob = () => innerWidth <= 768;
+    let items = [], p = 0, tmx = 0, tmy = 0, mx = 0, my = 0, raf = 0;
+    const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+    const build = () => {
+      const words = t("contact.words").split("|");
+      const n = mob() ? 16 : 30;
+      cWords.innerHTML = "";
+      items = Array.from({ length: n }, (_, i) => {
+        const el = document.createElement("span");
+        el.className = "cw" + (i % 5 === 0 ? " cw--mute" : "") + (i % 7 === 3 ? " cw--small" : "");
+        el.textContent = words[i % words.length];
+        cWords.appendChild(el);
+        const ang = rnd(i) * Math.PI * 2, rad = .28 + rnd(i + 50) * .62;      // fuori dal centro
+        return { el, x: Math.cos(ang) * rad * 52, y: Math.sin(ang) * rad * 44, z: -i * (3600 / n) };
+      });
+    };
+    const render = () => {
+      const Z = 3600 + 600;
+      items.forEach((it) => {
+        const z = it.z + p * Z;
+        const o = Math.min(1, Math.max(0, (z + 3200) / 900)) * Math.min(1, Math.max(0, (650 - z) / 450));
+        it.el.style.transform = `translate(-50%,-50%) translate3d(${it.x}vw, ${it.y}vh, ${z.toFixed(0)}px)`;
+        it.el.style.opacity = o.toFixed(3);
+      });
+      cWords.style.transform = `rotateX(${(-my * 7).toFixed(2)}deg) rotateY(${(mx * 9).toFixed(2)}deg)`;
+      const k = Math.min(1, Math.max(0, (p - .55) / .3));
+      cCenter.style.opacity = k.toFixed(3);
+      cCenter.style.transform = `translateY(${((1 - k) * 40).toFixed(1)}px) scale(${(.94 + .06 * k).toFixed(3)})`;
+      cCenter.style.pointerEvents = k > .6 ? "" : "none";
+      cSec.classList.toggle("is-ready", k > .6);
+    };
+    const tick = () => {
+      mx += (tmx - mx) * .08; my += (tmy - my) * .08;
+      render();
+      raf = Math.abs(tmx - mx) + Math.abs(tmy - my) > .002 ? requestAnimationFrame(tick) : 0;
+    };
+    const onS = () => {
+      const r = cSec.getBoundingClientRect(), travel = r.height - innerHeight;
+      p = reduced ? 1 : Math.min(1, Math.max(0, -r.top / Math.max(1, travel)));
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    build(); onS();
+    addEventListener("scroll", onS, { passive: true });
+    addEventListener("resize", () => { build(); onS(); });
+    document.addEventListener("ft:lang", () => { build(); onS(); });
+
+    // il link "Contatti" porta gia al messaggio finale, non all'inizio delle parole
+    $$('a[href="#contact"]').forEach((a) => a.addEventListener("click", (e) => {
+      e.preventDefault();
+      nav?.classList.remove("is-open"); $(".burger")?.setAttribute("aria-expanded", "false");
+      const top = cSec.getBoundingClientRect().top + scrollY + (cSec.offsetHeight - innerHeight) * .9;
+      scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
+    }));
+
+    // desktop: prospettiva + griglia da disegno + quota dal mouse al pulsante
+    if (matchMedia("(hover: hover)").matches && !reduced) {
+      const stick = $(".contact__stick"), board = $(".contact__board"), dim = $(".contact__dim"), btn = $(".contact__cta .btn");
+      const [dl, da, db] = $$("line", dim), dt = $("text", dim);
+      cSec.addEventListener("pointermove", (e) => {
+        const r = stick.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        tmx = x / r.width * 2 - 1; tmy = y / r.height * 2 - 1;
+        if (!raf) raf = requestAnimationFrame(tick);
+        board.style.setProperty("--cx", `${x}px`); board.style.setProperty("--cy", `${y}px`);
+        stick.classList.add("is-hover");
+        const b = btn.getBoundingClientRect(), bx = b.left + b.width / 2 - r.left, by = b.top + b.height / 2 - r.top;
+        const dx = x - bx, dy = y - by, d = Math.hypot(dx, dy);
+        const near = d < 40 || !cSec.classList.contains("is-ready");
+        dim.classList.toggle("is-on", !near);
+        if (near) return;
+        const nx = -dy / d * 7, ny = dx / d * 7;      // stanghette perpendicolari agli estremi
+        const set = (l, a, b, c, e2) => { l.setAttribute("x1", a); l.setAttribute("y1", b); l.setAttribute("x2", c); l.setAttribute("y2", e2); };
+        set(dl, bx, by, x, y);
+        set(da, bx - nx, by - ny, bx + nx, by + ny);
+        set(db, x - nx, y - ny, x + nx, y + ny);
+        const ang = Math.atan2(dy, dx) * 180 / Math.PI, flip = ang > 90 || ang < -90 ? 180 : 0;
+        dt.setAttribute("x", (bx + x) / 2); dt.setAttribute("y", (by + y) / 2);
+        dt.setAttribute("transform", `rotate(${ang + flip} ${(bx + x) / 2} ${(by + y) / 2}) translate(0 -9)`);
+        dt.textContent = `${(d / 100).toFixed(2).replace(".", lang === "it" ? "," : ".")} m`;
+      });
+      cSec.addEventListener("pointerleave", () => { tmx = 0; tmy = 0; stick.classList.remove("is-hover"); dim.classList.remove("is-on"); if (!raf) raf = requestAnimationFrame(tick); });
+    }
+  }
 
   /* ---------- Avvio ---------- */
   const arrow = '<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
