@@ -531,6 +531,19 @@
     }
   }
 
+  /* ---------- Footer: TURRINI si colora solo dove passa il mouse ---------- */
+  $$(".foot__wordbox").forEach((box) => {
+    const word = $(".foot__word", box);
+    if (!word || !finePointer) return;
+    box.addEventListener("pointermove", (e) => {
+      const r = word.getBoundingClientRect();
+      word.style.setProperty("--fx", `${e.clientX - r.left}px`);
+      word.style.setProperty("--fy", `${e.clientY - r.top}px`);
+      box.classList.add("is-spot");
+    });
+    box.addEventListener("pointerleave", () => box.classList.remove("is-spot"));
+  });
+
   /* ---------- Avvio ---------- */
   const arrow = '<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
   const fillSite = () => $$("[data-site]").forEach((el) => {

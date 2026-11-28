@@ -1182,3 +1182,15 @@ html[lang="it"] [data-l="en"], html[lang="en"] [data-l="it"] { display: none !im
 }
 .foot__wordbox:hover .foot__word { background-size: 100% 100%; -webkit-text-stroke-color: var(--accent); }
 .step__iso path { vector-effect: none; stroke-width: 1.1; }
+
+/* TURRINI: colore solo nella zona sotto il cursore (cerchio che cresce e si ritira) */
+@property --fr { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.foot__wordbox .foot__word {
+  --fr: 0px;
+  background-image: radial-gradient(circle var(--fr) at var(--fx, 50%) var(--fy, 50%), var(--accent) 0 98%, transparent 100%);
+  background-size: 100% 100%; background-repeat: no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+  transition: --fr .45s var(--ease);
+}
+.foot__wordbox:hover .foot__word { background-size: 100% 100%; -webkit-text-stroke-color: var(--paper); }
+.foot__wordbox.is-spot .foot__word { --fr: clamp(110px, 12vw, 200px); }
