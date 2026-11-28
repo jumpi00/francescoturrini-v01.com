@@ -1487,3 +1487,9 @@ body.is-jumping main { opacity: 0; }
 .nf--orange .nf__label, .nf--orange .nf__text { background: var(--accent); }
 .nf--orange .nf__plus::before, .nf--orange .nf__plus::after { background: var(--ink); }
 .nf--orange .btn:hover .sq { background: var(--paper); color: var(--ink); }
+
+/* foto dei progetti subito a colori (non solo all'hover); le foto con testo sopra restano scurite per la leggibilità */
+.cover__img, .thumb__track img, .card__media img, .p-gallery__strip img, .p-next__img, .fl img { filter: none !important; }
+.band img { filter: brightness(.62) !important; }
+.p-hero img { filter: brightness(.58) !important; }
+.band:hover img, .p-hero:hover img { filter: brightness(.7) !important; }
