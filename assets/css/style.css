@@ -1137,3 +1137,6 @@ html[lang="it"] [data-l="en"], html[lang="en"] [data-l="it"] { display: none !im
 .foot__lang button { padding: 10px 6px; font-size: 10px; color: var(--muted); }
 .foot__lang button[aria-pressed="true"] { color: var(--fg); }
 .foot__lang button:hover { color: var(--accent); }
+
+/* carriera: banda nera al passaggio a tutta larghezza (fino ai bordi della pagina), testo allineato alla griglia */
+.career__item::before { left: calc(var(--gut) * -1); right: calc(var(--gut) * -1); }
