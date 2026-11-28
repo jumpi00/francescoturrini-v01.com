@@ -112,7 +112,7 @@
   /* ---------- Testo a righe (stile PDA) ---------- */
   const splitEl = (el) => {
     if (!el.dataset.src) el.dataset.src = el.textContent.trim();
-    const words = el.dataset.src.split(/\s+/);
+    const words = el.dataset.src.split(/[ \t\n\r]+/);   // lo spazio unificatore tiene unite due parole (es. "in mente")
     el.textContent = "";
     const spans = words.map((w, i) => {
       const s = document.createElement("span");
