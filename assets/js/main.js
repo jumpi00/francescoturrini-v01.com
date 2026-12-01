@@ -98,6 +98,7 @@
     }
     if (document.body.dataset.page === "project") { renderProject(); }
     document.title = document.body.dataset.page === "project" && current ? `${L(current.title)} — ${SITE.name}` : document.body.dataset.page === "legal" ? `${t("footer.legal")} — ${SITE.name}` : document.body.dataset.page === "notfound" ? `404 — ${SITE.name}` : t("meta.title");
+    if (typeof refreshMotion === "function") refreshMotion();
     splitAll();
     waveLinks();
     requestAnimationFrame(() => { measureWorks(); onScroll(); });
@@ -113,7 +114,7 @@
 
   /* ---------- Testo a righe (stile PDA) ---------- */
   const splitEl = (el) => {
-    if (!el.dataset.src) el.dataset.src = el.textContent.trim();
+    if (!el.dataset.src) { const sr0 = el.querySelector(":scope > .visually-hidden"); el.dataset.src = (sr0 ? sr0.textContent : el.textContent).trim(); }   // gia spezzato: la frase intera e nella copia per i lettori di schermo
     const words = el.dataset.src.split(/[ \t\n\r]+/);   // lo spazio unificatore tiene unite due parole (es. "in mente")
     el.textContent = "";
     const spans = words.map((w, i) => {
@@ -140,7 +141,9 @@
       outer.appendChild(inner);
       el.appendChild(outer);
     });
-    el.setAttribute("aria-label", el.dataset.src);
+    el.removeAttribute("aria-label");
+    el.querySelectorAll(".ln").forEach((ln) => ln.setAttribute("aria-hidden", "true"));
+    const sr = document.createElement("span"); sr.className = "visually-hidden"; sr.textContent = el.dataset.src; el.appendChild(sr);
   };
   const splitAll = () => {
     $$(".split").forEach((el) => {
@@ -296,7 +299,7 @@
           <span class="card__open"><span>${t("works.open")}</span><i class="sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3.5 12.5l9-9M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></i></span>
         </div>
         <div class="card__meta">
-          <h3 class="card__title">${L(p.title)}</h3>
+          <h3 class="card__title"${p.title.it === p.title.en ? ' lang="de"' : ""}>${L(p.title)}</h3>
           <span class="card__info label">${L(p.place)} · ${p.year}</span>
           <p class="card__tag">${L(CATEGORIES[p.cat])} — ${L(p.tagline)}</p>
         </div>
@@ -601,6 +604,7 @@
     $(".p-hero img").src = p.cover; $(".p-hero img").alt = altOf(p);
     $(".p-hero .label").textContent = `N°${String(i + 1).padStart(2, "0")} · ${L(CATEGORIES[p.cat])}`;
     const title = $(".p-hero__title"); title.dataset.src = L(p.title); title.textContent = L(p.title);
+    title.toggleAttribute("lang", p.title.it === p.title.en); if (p.title.it === p.title.en) title.lang = "de";
     $(".p-hero__tag").textContent = L(p.tagline);
     $(".p-data__list").innerHTML = [
       ["project.place", L(p.place)], ["project.year", p.year], ["project.status", L(p.status)],
@@ -612,6 +616,7 @@
       `<figure><img src="${src}" alt="${altOf(p, k + 1).replace(/"/g, "&quot;")}" loading="lazy" decoding="async"><figcaption>${String(k + 1).padStart(2, "0")} / ${String(p.gallery.length).padStart(2, "0")}</figcaption></figure>`).join("");
     $(".p-next").href = `progetto.html?p=${next.slug}`;
     const nt = $(".p-next__title"); nt.dataset.src = L(next.title); nt.textContent = L(next.title);
+    nt.toggleAttribute("lang", next.title.it === next.title.en); if (next.title.it === next.title.en) nt.lang = "de";
     $(".p-next__img").src = next.cover; $(".p-next__img").alt = "";
   };
   $$(".p-gallery__nav button").forEach((b) => b.addEventListener("click", () => {
@@ -623,6 +628,7 @@
   $$("[data-reset-prefs]").forEach((b) => b.addEventListener("click", () => {
     try { localStorage.removeItem("ft-lang"); } catch {}
     try { sessionStorage.removeItem("ft-drawn"); } catch {}
+    try { localStorage.removeItem("ft-still"); } catch {}
     $$("[data-reset-done]").forEach((el) => { el.hidden = false; });
   }));
 
@@ -773,6 +779,8 @@
     const set = (i, on) => { if (lit[i] === on) return; lit[i] = on; const v = on ? "visible" : "hidden"; cellsA[i].setAttribute("visibility", v); cellsB[i].setAttribute("visibility", v); };
     const FILL = 1300, HOLD = 700, OUT = 1000, REST = 400, CYCLE = FILL + HOLD + OUT + REST;
     const draw = (now) => {
+      if (document.body.classList.contains("is-still")) { t0 += now - (draw.last || now); draw.last = now; raf = requestAnimationFrame(draw); return; }
+      draw.last = now;
       const t = (now - t0) % CYCLE, N = order.length;
       let from = 0, to = 0;
       if (t < FILL) to = Math.round(N * t / FILL);
@@ -813,6 +821,38 @@
     document.body.classList.add("is-jumping");          // breve dissolvenza per non avere uno stacco netto
     setTimeout(() => { go(); requestAnimationFrame(() => document.body.classList.remove("is-jumping")); }, 180);
   }));
+
+  /* ---------- Accessibilita: fermare tutto cio che si muove da solo (WCAG 2.2.2) ---------- */
+  function refreshMotion() {
+    const still = document.body.classList.contains("is-still");
+    $$("[data-motion]").forEach((b) => { b.textContent = t(still ? "motion.play" : "motion.stop"); });
+    $$(".note__x").forEach((b) => b.setAttribute("aria-label", t("note.close")));   // nome leggibile al posto di "×"
+  }
+  const setStill = (on) => { document.body.classList.toggle("is-still", on); store.set("ft-still", on ? "1" : "0"); refreshMotion(); };
+  if (store.get("ft-still") === "1") document.body.classList.add("is-still");
+  $$("[data-motion]").forEach((b) => b.addEventListener("click", () => setStill(!document.body.classList.contains("is-still"))));
+  refreshMotion();
+
+  /* ---------- Accessibilita: Esc chiude i pop-up della casa; il menu tiene il focus finche e aperto ---------- */
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const open = $$(".note.is-open");
+    if (open.length) {
+      open.forEach((n) => { n.querySelector(".note__x")?.click(); });
+      const sp = document.activeElement?.closest?.(".spot"); if (sp) sp.focus();
+    }
+  });
+  if (burger && nav) {
+    addEventListener("keydown", (e) => {
+      if (!nav.classList.contains("is-open")) return;
+      if (e.key === "Escape") { closeMenu(); burger.focus(); return; }
+      if (e.key !== "Tab") return;
+      const items = [burger, ...$$("a, button", nav)].filter((el) => el.offsetParent !== null);
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+  }
 
   /* ---------- Avvio ---------- */
   const arrow = '<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';

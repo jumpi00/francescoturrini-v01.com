@@ -10,10 +10,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=134">
+  <link rel="stylesheet" href="assets/css/style.css?v=137">
 </head>
 <body data-page="legal" data-tone="light">
   <a class="skip" href="#main" data-i18n="skip">Vai al contenuto</a>
+  <button type="button" class="skip skip--motion" data-motion>Ferma le animazioni</button>
 
   <div class="pointer" aria-hidden="true">
     <span class="pointer__cross"></span><span class="pointer__coord"></span>
@@ -90,17 +91,19 @@
         <div class="legal__body">
           <div data-l="it"><p class="legal__lead">Il sito non usa cookie, né di profilazione né di statistica. Non serve quindi nessun banner.</p>
 <p>Salva solo due piccole preferenze nel tuo browser (non sono cookie e non escono dal tuo dispositivo):</p>
-<table class="legal__table">
+<table class="legal__table" tabindex="0">
 <tr><th>Nome</th><th>Dove</th><th>A cosa serve</th><th>Durata</th></tr>
 <tr><td>ft-lang</td><td>localStorage</td><td>Ricorda la lingua scelta (IT/EN)</td><td>Finché non la cancelli</td></tr>
 <tr><td>ft-drawn</td><td>sessionStorage</td><td>Evita di ripetere per intero l'animazione iniziale</td><td>Fino alla chiusura della scheda</td></tr>
+<tr><td>ft-still</td><td>localStorage</td><td>Ricorda se hai fermato le animazioni</td><td>Finché non la cancelli</td></tr>
 </table></div>
           <div data-l="en"><p class="legal__lead">The site uses no cookies, neither for profiling nor for statistics, so no banner is needed.</p>
 <p>It only stores two small preferences in your browser (they are not cookies and never leave your device):</p>
-<table class="legal__table">
+<table class="legal__table" tabindex="0">
 <tr><th>Name</th><th>Where</th><th>Purpose</th><th>Duration</th></tr>
 <tr><td>ft-lang</td><td>localStorage</td><td>Remembers the chosen language (IT/EN)</td><td>Until you clear it</td></tr>
 <tr><td>ft-drawn</td><td>sessionStorage</td><td>Avoids replaying the full intro animation</td><td>Until the tab is closed</td></tr>
+<tr><td>ft-still</td><td>localStorage</td><td>Remembers whether you paused the animations</td><td>Until you clear it</td></tr>
 </table></div>
         </div>
       </section>
@@ -171,6 +174,7 @@
           <button type="button" data-lang="it" aria-pressed="true">IT</button>
           <button type="button" data-lang="en" aria-pressed="false">EN</button>
         </div>
+        <button type="button" class="foot__b foot__motion" data-motion>Ferma le animazioni</button>
         <a class="foot__b" href="#top" data-i18n="footer.top">Torna su</a>
       </div>
       <nav class="foot__legal" aria-label="Note legali">
@@ -182,8 +186,8 @@
       </nav>
     </footer>
 
-  <script src="assets/js/data.js?v=134"></script>
-  <script src="assets/js/i18n.js?v=134"></script>
-  <script src="assets/js/main.js?v=134"></script>
+  <script src="assets/js/data.js?v=137"></script>
+  <script src="assets/js/i18n.js?v=137"></script>
+  <script src="assets/js/main.js?v=137"></script>
 </body>
 </html>

@@ -1556,3 +1556,19 @@ body.no-intro .split .ln > span, body.no-intro .fade, body.no-intro [data-reveal
 :root { --accent-text: #c9360b; }
 body[data-tone="dark"] { --accent-text: var(--accent); }
 .head__cta:not(:hover), .hero__cell--cta:not(:hover), .hero__tag b, .career__item.is-now .career__years, .stage__count .found, .stage__count b { color: var(--accent-text); }
+
+/* ================= Accessibilita (WCAG 2.2 AA) ================= */
+/* 2.2.2: comando "Ferma le animazioni" (nascosto finche non lo raggiungi con Tab, e nel footer) */
+.skip--motion { left: 200px; border: 0; font: inherit; cursor: pointer; }
+.foot__motion { background: none; border: 0; border-left: 1px solid var(--line); cursor: pointer; color: var(--fg); white-space: nowrap; text-align: left; }
+.foot__motion:hover { color: var(--accent); }
+body.is-still *, body.is-still *::before, body.is-still *::after { animation-play-state: paused !important; }
+/* 2.5.8: comandi di almeno 24x24 px (il quadrato arancio visibile resta 18 px) */
+.spot { width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 3px; background-clip: content-box; }
+.spot::after { inset: -4px; }
+.note__x { min-width: 24px; min-height: 24px; }
+@media (min-width: 769px) { .note__x { width: 24px; height: 24px; top: 8px; right: 8px; } }
+.lang button { min-width: 24px; min-height: 24px; }
+/* 2.4.11: il focus non finisce sotto la barra fissa in alto */
+html { scroll-padding-top: calc(var(--head-h) + 16px); }
+.works__skip { display: inline-flex; align-items: center; min-height: 24px; }
