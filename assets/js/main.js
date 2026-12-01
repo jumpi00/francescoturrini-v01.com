@@ -26,6 +26,8 @@
     return s;
   };
   const L = (obj) => (obj ? obj[lang] ?? obj.it : "");
+  // descrizione della foto k di un progetto (0 = copertina); se manca, il testo generico
+  const altOf = (p, k = 0) => (L(p.alt) || [])[k] || t("img.alt", { title: L(p.title), place: L(p.place) });
 
   /* ---------- Link: onda di colore che attraversa le lettere al passaggio ---------- */
   /* macchia grigia che segue il mouse sulle lettere dei link */
@@ -84,7 +86,7 @@
       const tag = $(".hero__tag span");
       if (tag) tag.textContent = `${L(PROJECTS[0].title)} · ${PROJECTS[0].year}`;
       const coverImgAlt = $(".cover__img");
-      if (coverImgAlt) coverImgAlt.alt = t("img.alt", { title: L(PROJECTS[0].title), place: L(PROJECTS[0].place) });
+      if (coverImgAlt) coverImgAlt.alt = altOf(PROJECTS[0]);
       const st = $("[data-stage]");
       if (st && st.classList.contains("is-done")) $(".stage__count", st).innerHTML = `${t("draw.done")} <b class="found">4</b>/4`;
       // striscia che scorre (stile Heron): due copie per un loop continuo
@@ -290,7 +292,7 @@
       return `<a class="card" data-cat="${p.cat}" href="progetto.html?p=${p.slug}">
         <div class="card__media">
           <span class="card__no">N°${n}</span>
-          <img src="${p.cover}" alt="${t("img.alt", { title: L(p.title), place: L(p.place) })}" loading="lazy" decoding="async">
+          <img src="${p.cover}" alt="${altOf(p).replace(/"/g, "&quot;")}" loading="lazy" decoding="async">
           <span class="card__open"><span>${t("works.open")}</span><i class="sq" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3.5 12.5l9-9M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></i></span>
         </div>
         <div class="card__meta">
@@ -595,9 +597,8 @@
     const i = Math.max(0, PROJECTS.findIndex((p) => p.slug === slug));
     current = PROJECTS[i];
     const p = current, next = PROJECTS[(i + 1) % PROJECTS.length];
-    const alt = t("img.alt", { title: L(p.title), place: L(p.place) });
     if (!$(".p-hero img").dataset.ready) $(".p-hero img").setAttribute("fetchpriority", "high");
-    $(".p-hero img").src = p.cover; $(".p-hero img").alt = alt;
+    $(".p-hero img").src = p.cover; $(".p-hero img").alt = altOf(p);
     $(".p-hero .label").textContent = `N°${String(i + 1).padStart(2, "0")} · ${L(CATEGORIES[p.cat])}`;
     const title = $(".p-hero__title"); title.dataset.src = L(p.title); title.textContent = L(p.title);
     $(".p-hero__tag").textContent = L(p.tagline);
@@ -608,7 +609,7 @@
     const lead = $(".p-text__lead"); lead.dataset.src = L(p.text)[0]; lead.textContent = L(p.text)[0];
     $(".p-text__cols").innerHTML = L(p.text).slice(1).map((x) => `<p>${x}</p>`).join("") || "";
     $(".p-gallery__strip").innerHTML = p.gallery.map((src, k) =>
-      `<figure><img src="${src}" alt="${alt} — ${k + 1}" loading="lazy" decoding="async"><figcaption>${String(k + 1).padStart(2, "0")} / ${String(p.gallery.length).padStart(2, "0")}</figcaption></figure>`).join("");
+      `<figure><img src="${src}" alt="${altOf(p, k + 1).replace(/"/g, "&quot;")}" loading="lazy" decoding="async"><figcaption>${String(k + 1).padStart(2, "0")} / ${String(p.gallery.length).padStart(2, "0")}</figcaption></figure>`).join("");
     $(".p-next").href = `progetto.html?p=${next.slug}`;
     const nt = $(".p-next__title"); nt.dataset.src = L(next.title); nt.textContent = L(next.title);
     $(".p-next__img").src = next.cover; $(".p-next__img").alt = "";

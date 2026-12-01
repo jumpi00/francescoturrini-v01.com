@@ -1550,3 +1550,9 @@ body.no-intro .split .ln > span, body.no-intro .fade, body.no-intro [data-reveal
   background-image: radial-gradient(circle, color-mix(in srgb, var(--fg) 28%, transparent) 1px, transparent 1.6px);
   background-size: 22px 22px; background-repeat: space; background-position: 0 0; background-origin: padding-box;
 }
+
+/* accessibilità: i testi arancioni piccoli sul fondo chiaro usano un arancio più scuro (4,9:1 invece di 3,1:1);
+   sul fondo scuro resta l'arancio del sito, che lì ha già contrasto sufficiente */
+:root { --accent-text: #c9360b; }
+body[data-tone="dark"] { --accent-text: var(--accent); }
+.head__cta:not(:hover), .hero__cell--cta:not(:hover), .hero__tag b, .career__item.is-now .career__years, .stage__count .found, .stage__count b { color: var(--accent-text); }

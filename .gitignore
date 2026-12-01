@@ -1,2 +1,4 @@
 _tmp/
 .DS_Store
+.a11y_check.js
+.sheet.html

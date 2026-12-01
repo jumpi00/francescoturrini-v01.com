@@ -33,6 +33,7 @@ window.PROJECTS = [
     client: { it: "Privato", en: "Private" },
     photo: "Beat Bühler",
     cover: IMG + "wohnhaus-h-01.webp",
+    alt: {"it": ["Casa con facciata in doghe di legno verde scuro e tetto sporgente, con un percorso in legno lungo il lato.", "La casa in legno scuro tra gli alberi, vista dal giardino.", "Angolo della casa con la gronda in legno e il giardino.", "Dettaglio della facciata a doghe verticali con una finestra a tutta altezza.", "Plastico di studio della casa in legno, in sezione, accanto a un ramo in fiore."], "en": ["House with a dark green timber board facade and deep roof overhang, with a timber walkway along the side.", "The dark timber house among the trees, seen from the garden.", "Corner of the house with the timber eaves and the garden.", "Detail of the vertical board facade with a full-height window.", "Study model of the timber house in section, next to a blossoming branch."]},   // testo alternativo: [copertina, galleria 1-4]
     gallery: [IMG + "wohnhaus-h-02.webp", IMG + "wohnhaus-h-03.webp", IMG + "wohnhaus-h-04.webp", IMG + "wohnhaus-h-05.webp"],
     text: {
       it: [
@@ -58,6 +59,7 @@ window.PROJECTS = [
     client: { it: "Città di Zurigo, ewz", en: "City of Zurich, ewz" },
     photo: "Volker Schopp",
     cover: IMG + "aubrugg-01.webp",
+    alt: {"it": ["Facciata della centrale termica rivestita di pannelli metallici forati, con file regolari di aperture.", "Ingresso della centrale: facciata a griglia metallica e piazzale con un furgone parcheggiato.", "Sala ristrutturata con pareti in legno, pavimento rosso e lunghi tavoli.", "Spazio di lavoro con soffitto a vista, pavimento rosso e scrivanie bianche.", "Foto storica in bianco e nero della centrale con la ciminiera, accanto allo svincolo autostradale."], "en": ["Facade of the heating plant clad in perforated metal panels, with regular rows of openings.", "Plant entrance: metal grid facade and forecourt with a parked van.", "Refurbished hall with timber walls, red floor and long tables.", "Workspace with exposed ceiling, red floor and white desks.", "Historic black-and-white photo of the plant and its chimney next to the motorway junction."]},   // testo alternativo: [copertina, galleria 1-4]
     gallery: [IMG + "aubrugg-02.webp", IMG + "aubrugg-03.webp", IMG + "aubrugg-04.webp", IMG + "aubrugg-05.webp"],
     text: {
       it: [
@@ -81,6 +83,7 @@ window.PROJECTS = [
     client: { it: "WOGENO Zürich e Stiftung Familienwohnungen", en: "WOGENO Zürich and Stiftung Familienwohnungen" },
     photo: "KAL A (visualizzazioni)",
     cover: IMG + "thurgauerstrasse-01.webp",
+    alt: {"it": ["Edifici residenziali alti con balconi e un cortile verde con tavoli all'aperto.", "Ballatoio coperto in legno che collega gli appartamenti, con vista sul cortile.", "Serra vetrata sul tetto con orti, e gli edifici residenziali sullo sfondo.", "Facciata con balconi in legno tra gli alberi.", "Assonometria esplosa della struttura in legno degli edifici."], "en": ["Tall housing blocks with balconies and a green courtyard with outdoor tables.", "Covered timber access gallery linking the flats, overlooking the courtyard.", "Glazed rooftop greenhouse with vegetable beds, housing blocks in the background.", "Facade with timber balconies among the trees.", "Exploded axonometric drawing of the buildings' timber structure."]},   // testo alternativo: [copertina, galleria 1-4]
     gallery: [IMG + "thurgauerstrasse-02.webp", IMG + "thurgauerstrasse-03.webp", IMG + "thurgauerstrasse-04.webp", IMG + "thurgauerstrasse-05.webp"],
     text: {
       it: [
@@ -104,6 +107,7 @@ window.PROJECTS = [
     client: { it: "AndersBauen gGmbH", en: "AndersBauen gGmbH" },
     photo: "Sophie Ziemer",
     cover: IMG + "haus-der-statistik-01.webp",
+    alt: {"it": ["Piano vuoto dell'edificio in cemento con grandi vetrate e persone sedute a un tavolo.", "Terrazza sul tetto con persone e vista su Berlino e sulla torre della televisione.", "Grande spazio interno grezzo con pilastri, visitatori e materiali da cantiere.", "Due persone scrivono su grandi fogli gialli appesi alla parete durante un laboratorio.", "Plastico in cartone dell'isolato e mani che spostano i volumi."], "en": ["Empty concrete floor of the building with large windows and people sitting at a table.", "Rooftop terrace with people and a view over Berlin and the TV tower.", "Large raw interior with columns, visitors and building materials.", "Two people writing on large yellow sheets pinned to the wall during a workshop.", "Cardboard model of the block and hands moving the volumes."]},   // testo alternativo: [copertina, galleria 1-4]
     gallery: [IMG + "haus-der-statistik-02.webp", IMG + "haus-der-statistik-03.webp", IMG + "haus-der-statistik-04.webp", IMG + "haus-der-statistik-05.webp"],
     text: {
       it: [
@@ -127,6 +131,7 @@ window.PROJECTS = [
     client: { it: "Comune scolastico di Volketswil", en: "Volketswil school authority" },
     photo: "Beat Bühler, Volker Schopp",
     cover: IMG + "hellwies-01.webp",
+    alt: {"it": ["Nuova scuola con facciata bianca e piazzale pieno di bambini.", "Portico con pilastri e travi in legno davanti all'ingresso, con persone sedute.", "Edificio scolastico lungo con facciata a fasce rosse e vetro, visto dal prato.", "La scuola vista da lontano, oltre un ampio prato verde.", "La scuola bianca dietro un grande albero, tra le case del quartiere."], "en": ["New school with a white facade and a forecourt full of children.", "Timber portico with columns and beams in front of the entrance, with people sitting.", "Long school building with red bands and glass, seen from the lawn.", "The school seen from afar, across a wide green meadow.", "The white school behind a large tree, among the houses of the neighbourhood."]},   // testo alternativo: [copertina, galleria 1-4]
     gallery: [IMG + "hellwies-02.webp", IMG + "hellwies-03.webp", IMG + "hellwies-04.webp", IMG + "hellwies-05.webp"],
     text: {
       it: [
@@ -150,6 +155,7 @@ window.PROJECTS = [
     client: { it: "Fritz Hagmann", en: "Fritz Hagmann" },
     photo: "Andrea Helbling, Georg Aerni, Volker Schopp",
     cover: IMG + "hagmannareal-01.webp",
+    alt: {"it": ["Edifici residenziali in legno scuro su più piani, in un prato con alberi da frutto.", "Facciata in legno scuro con ballatoi, vista dal giardino con un albero in fiore.", "Dettaglio della facciata: logge in legno e foglie autunnali in primo piano.", "Complesso residenziale con giardino comune, alberi giovani e un piccolo padiglione rosso.", "Ballatoio in legno chiaro con piante, sedie e bandierine colorate."], "en": ["Multi-storey dark timber housing blocks in a meadow with fruit trees.", "Dark timber facade with access galleries, seen from the garden with a tree in blossom.", "Facade detail: timber loggias with autumn leaves in the foreground.", "Housing complex with a shared garden, young trees and a small red pavilion.", "Light timber access gallery with plants, chairs and colourful bunting."]},   // testo alternativo: [copertina, galleria 1-4]
     gallery: [IMG + "hagmannareal-02.webp", IMG + "hagmannareal-03.webp", IMG + "hagmannareal-04.webp", IMG + "hagmannareal-05.webp"],
     text: {
       it: [
