@@ -1573,15 +1573,17 @@ body.is-still *, body.is-still *::before, body.is-still *::after { animation-pla
 html { scroll-padding-top: calc(var(--head-h) + 16px); }
 .works__skip { display: inline-flex; align-items: center; min-height: 24px; }
 
-/* ---------- Sottolineatura "Quota": linea con tacche alle estremità (hover invariato: onda + colore) ---------- */
+/* ---------- Sottolineatura "Quota": linea con tacche; all'hover si colora e si allunga (onda sulle lettere invariata) ---------- */
 .statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip {
-  --q: var(--line); border-bottom: 0; position: relative; padding-bottom: 6px;
-  background: linear-gradient(var(--q), var(--q)) 0 calc(100% - 3px) / 100% 1px no-repeat; }
+  --q: var(--line); border-bottom: 0; position: relative; padding-bottom: 6px; background: none; }
 .p-data__list dd a { --q: currentColor; }
-:is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip)::before,
-:is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip)::after {
-  content: ""; position: absolute; bottom: 0; width: 1px; height: 7px; background: var(--q); pointer-events: none; }
-:is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip)::before { left: 0; }
-:is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip)::after { right: 0; }
-:is(.statement__where a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip):hover,
-:is(.statement__where a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip):focus-visible { --q: currentColor; }
+:is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip)::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; pointer-events: none; color: var(--q);
+  background: linear-gradient(currentColor, currentColor) left / 1px 100% no-repeat,
+              linear-gradient(currentColor, currentColor) right / 1px 100% no-repeat,
+              linear-gradient(currentColor, currentColor) 0 3px / 100% 1px no-repeat;
+  transition: left .45s var(--ease), right .45s var(--ease), color .3s; }
+:is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip):is(:hover, :focus-visible) { --q: var(--accent); }
+:is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip):is(:hover, :focus-visible)::before { left: -6px; right: -6px; }
+@media (prefers-reduced-motion: reduce) { :is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip)::before { transition: color .3s; } }
+body.is-still :is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip)::before { transition: color .3s; }
