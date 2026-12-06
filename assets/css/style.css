@@ -1572,3 +1572,16 @@ body.is-still *, body.is-still *::before, body.is-still *::after { animation-pla
 /* 2.4.11: il focus non finisce sotto la barra fissa in alto */
 html { scroll-padding-top: calc(var(--head-h) + 16px); }
 .works__skip { display: inline-flex; align-items: center; min-height: 24px; }
+
+/* ---------- Sottolineatura "Quota": linea con tacche alle estremità (hover invariato: onda + colore) ---------- */
+.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip {
+  --q: var(--line); border-bottom: 0; position: relative; padding-bottom: 6px;
+  background: linear-gradient(var(--q), var(--q)) 0 calc(100% - 3px) / 100% 1px no-repeat; }
+.p-data__list dd a { --q: currentColor; }
+:is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip)::before,
+:is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip)::after {
+  content: ""; position: absolute; bottom: 0; width: 1px; height: 7px; background: var(--q); pointer-events: none; }
+:is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip)::before { left: 0; }
+:is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip)::after { right: 0; }
+:is(.statement__where a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip):hover,
+:is(.statement__where a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip):focus-visible { --q: currentColor; }
