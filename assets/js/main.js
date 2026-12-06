@@ -37,6 +37,9 @@
     if (!chs.length) return;
     const btn = false; // tutti i pulsanti ora sono a contorno: stessa macchia grigia dei link
     const em = parseFloat(getComputedStyle(chs[0]).fontSize) * .6;
+    // la quota sotto il link segue la stessa macchia grigia
+    a.style.setProperty("--lx", `${(e.clientX - a.getBoundingClientRect().left).toFixed(1)}px`);
+    a.style.setProperty("--lr", `${(em * WAVE_R).toFixed(1)}px`);
     chs.forEach((c) => {
       const r = c.getBoundingClientRect();
       const d = Math.hypot((r.left + r.width / 2 - e.clientX) / (em * WAVE_R), (r.top + r.height / 2 - e.clientY) / (em * 2.2));
@@ -47,7 +50,7 @@
       c.style.color = btn ? `rgba(255,255,255,${(1 - g * .5 / 100).toFixed(2)})` : `color-mix(in srgb, var(--muted) ${g}%, var(--accent))`;
     });
   };
-  const waveLeave = (e) => e.currentTarget.querySelectorAll(".ch").forEach((c) => { c.style.color = ""; c.style.transitionDuration = ""; });
+  const waveLeave = (e) => (e.currentTarget.style.setProperty("--lx", "-9999px"), e.currentTarget).querySelectorAll(".ch").forEach((c) => { c.style.color = ""; c.style.transitionDuration = ""; });
   const waveLinks = () => {
     const targets = new Set();
     const textOnly = (el) => [...el.childNodes].every((n) => n.nodeType === 3) && el.textContent.trim();

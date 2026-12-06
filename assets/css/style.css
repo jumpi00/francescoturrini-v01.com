@@ -1578,12 +1578,15 @@ html { scroll-padding-top: calc(var(--head-h) + 16px); }
   --q: var(--line); border-bottom: 0; position: relative; padding-bottom: 6px; background: none; }
 .p-data__list dd a { --q: currentColor; }
 :is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip)::before {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; pointer-events: none; color: var(--q);
-  background: linear-gradient(currentColor, currentColor) left / 1px 100% no-repeat,
-              linear-gradient(currentColor, currentColor) right / 1px 100% no-repeat,
-              linear-gradient(currentColor, currentColor) 0 3px / 100% 1px no-repeat;
-  transition: left .45s var(--ease), right .45s var(--ease), color .3s; }
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; pointer-events: none; background-color: var(--q);
+  -webkit-mask: linear-gradient(#000, #000) left / 1px 100% no-repeat, linear-gradient(#000, #000) right / 1px 100% no-repeat, linear-gradient(#000, #000) 0 3px / 100% 1px no-repeat; mask: linear-gradient(#000, #000) left / 1px 100% no-repeat, linear-gradient(#000, #000) right / 1px 100% no-repeat, linear-gradient(#000, #000) 0 3px / 100% 1px no-repeat;
+  transition: left .45s var(--ease), right .45s var(--ease), background-color .3s; }
+/* all'hover la quota prende la stessa macchia grigia delle lettere: grigio sotto il cursore, arancio intorno */
+:is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip):hover::before {
+  --x: calc(var(--lx, -9999px) + 6px);
+  background-image: linear-gradient(90deg, var(--accent) calc(var(--x) - var(--lr, 40px)), var(--muted) calc(var(--x) - var(--lr, 40px) * .4),
+    var(--muted) calc(var(--x) + var(--lr, 40px) * .4), var(--accent) calc(var(--x) + var(--lr, 40px))); }
 :is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip):is(:hover, :focus-visible) { --q: var(--accent); }
 :is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip):is(:hover, :focus-visible)::before { left: -6px; right: -6px; }
-@media (prefers-reduced-motion: reduce) { :is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip)::before { transition: color .3s; } }
-body.is-still :is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip)::before { transition: color .3s; }
+@media (prefers-reduced-motion: reduce) { :is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip)::before { transition: background-color .3s; } }
+body.is-still :is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip)::before { transition: background-color .3s; }
