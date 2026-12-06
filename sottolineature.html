@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sottolineature — proposte</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=137">
+  <style>
+    body { cursor: default; }
+    .s-top { padding: 28px var(--gut); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline; gap: 20px; flex-wrap: wrap; }
+    .s-top h1 { margin: 0; font: 600 clamp(22px, 2.4vw, 34px)/1.1 var(--sora); letter-spacing: -.02em; }
+    .s-top p { margin: 6px 0 0; font: 400 15px/1.5 var(--geist); color: var(--muted); max-width: 640px; }
+    .s-top a { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; }
+
+    .s-row { display: grid; grid-template-columns: minmax(200px, 300px) 1fr 1fr; border-bottom: 1px solid var(--line); }
+    .s-row > div { padding: 36px var(--gut); }
+    .s-row > div + div { border-left: 1px solid var(--line); }
+    .s-name { display: flex; flex-direction: column; gap: 10px; }
+    .s-num { font: 500 11px/1 var(--mono); letter-spacing: .12em; color: var(--accent-text, var(--accent)); }
+    .s-name h2 { margin: 0; font: 500 22px/1.15 var(--sora); letter-spacing: -.02em; }
+    .s-name p { margin: 0; font: 400 14px/1.5 var(--geist); color: var(--muted); }
+    .s-case { display: flex; flex-direction: column; gap: 22px; justify-content: center; }
+    .s-case > a { align-self: flex-start; }
+    .s-case p { margin: 0; font: 400 17px/1.55 var(--geist); max-width: 46ch; }
+    .s-big { font: 500 clamp(20px, 1.7vw, 26px)/1.3 var(--sora); letter-spacing: -.01em; }
+    .s-mono { font: 500 12px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+    .s-dark { background: var(--ink); color: var(--paper); --fg: var(--paper); --line: rgba(248,247,244,.22); --muted: #a3a29c; --accent-text: var(--accent); }
+    .s-tag { font: 500 10px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    @media (max-width: 900px) {
+      .s-row { grid-template-columns: 1fr; }
+      .s-row > div + div { border-left: 0; border-top: 1px solid var(--line); }
+    }
+
+    /* tutti i link di prova: niente sottolineatura del browser, l'effetto lo disegna la classe */
+    [class^="u"] { color: inherit; text-decoration: none; }
+    @media (prefers-reduced-motion: reduce) { [class^="u"], [class^="u"]::before, [class^="u"]::after { transition: none !important; animation: none !important; } }
+
+    /* 01 — Linea che si traccia: sottile e grigia, al passaggio una linea arancio la ripassa da sinistra */
+    .u1 { background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat, linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat; padding-bottom: 3px; transition: background-size .5s var(--ease); }
+    .u1:hover, .u1:focus-visible { background-size: 100% 1px, 100% 1px; }
+
+    /* 02 — Quota: come una linea di quota del disegno, con le stanghette ai due capi */
+    .u2 { position: relative; padding-bottom: 6px; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 3px) / 100% 1px no-repeat; }
+    .u2::before, .u2::after { content: ""; position: absolute; bottom: 0; width: 1px; height: 7px; background: currentColor; transition: transform .35s var(--ease), background-color .3s; }
+    .u2::before { left: 0; } .u2::after { right: 0; }
+    .u2 { transition: color .3s; }
+    .u2:hover, .u2:focus-visible { color: var(--accent-text, var(--accent)); }
+    .u2:hover::before, .u2:focus-visible::before { transform: translateX(-4px); }
+    .u2:hover::after, .u2:focus-visible::after { transform: translateX(4px); }
+
+    /* 03 — Righello: tacche come i righelli del sito; al passaggio scorrono e diventano arancio */
+    .u3 { padding-bottom: 7px; background-image: linear-gradient(var(--line), var(--line)), repeating-linear-gradient(90deg, var(--fg) 0 1px, transparent 1px 6px); background-size: 100% 1px, 100% 4px; background-position: 0 100%, 0 calc(100% - 1px); background-repeat: no-repeat; transition: background-position .6s linear; }
+    .u3:hover, .u3:focus-visible { background-image: linear-gradient(var(--accent), var(--accent)), repeating-linear-gradient(90deg, var(--accent) 0 1px, transparent 1px 6px); background-position: 0 100%, 24px calc(100% - 1px); }
+
+    /* 04 — Pixel: puntini quadrati; al passaggio si accendono a pixel da sinistra a destra (come il menu) */
+    .u4 { padding-bottom: 5px; background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px) 0 100% / 100% 2px no-repeat; }
+    .u4 .px-u { display: none; }
+    .u4.js-px { background: none; position: relative; }
+    .u4.js-px .px-u { display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; pointer-events: none; }
+
+    /* 05 — Evidenziatore: barra arancio bassa sotto il testo che al passaggio sale e riempie la parola */
+    .u5 { background: linear-gradient(var(--accent), var(--accent)) 0 100% / 100% 3px no-repeat; padding: 0 2px 2px; margin: 0 -2px; transition: background-size .45s var(--ease), color .3s; }
+    .u5:hover, .u5:focus-visible { background-size: 100% 100%; color: var(--ink); }
+
+    /* 06 — Angolo retto: la linea sotto il testo gira a 90° all'inizio, come la scia rossa del cursore */
+    .u6 { position: relative; padding: 0 0 4px 8px; margin-left: -8px; }
+    .u6::before { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; border-left: 1px solid transparent; border-bottom: 1px solid var(--line); transform-origin: left bottom; transition: border-color .3s; }
+    .u6::after { content: ""; position: absolute; left: 0; bottom: 0; width: 0; height: 0; border-left: 1px solid var(--accent); border-bottom: 1px solid var(--accent); transition: height .25s var(--ease), width .4s var(--ease) .2s; }
+    .u6:hover::after, .u6:focus-visible::after { width: 100%; height: 100%; transition: height .25s var(--ease), width .4s var(--ease) .2s; }
+    .u6:not(:hover):not(:focus-visible)::after { transition: width .3s var(--ease), height .2s var(--ease) .25s; }
+
+    /* 07 — Sfila e rientra: la linea esce a destra e rientra da sinistra, come una riga ripassata a matita */
+    .u7 { background: linear-gradient(currentColor, currentColor) 100% 100% / 100% 1px no-repeat; padding-bottom: 3px; transition: background-size .35s var(--ease); }
+    .u7:hover, .u7:focus-visible { background-position: 0 100%; animation: u7 .7s var(--ease) both; }
+    @keyframes u7 { 0% { background-size: 100% 1px; background-position: 100% 100%; } 45% { background-size: 0 1px; background-position: 100% 100%; } 46% { background-size: 0 1px; background-position: 0 100%; } 100% { background-size: 100% 1px; background-position: 0 100%; } }
+  </style>
+</head>
+<body data-page="test">
+  <header class="s-top">
+    <div>
+      <h1>Sottolineature: 7 proposte</h1>
+      <p>Passa con il mouse (o con Tab) sui link sottolineati. Ogni proposta è mostrata nel testo corrente, in un link più grande e in maiuscoletto mono, sul fondo chiaro e su quello scuro.</p>
+    </div>
+    <a href="index.html">← Torna al sito</a>
+  </header>
+  <main id="main">
+    <!-- righe generate dallo script qui sotto -->
+  </main>
+  <script>
+    const P = [
+      ["01", "Linea che si traccia", "Sottile e grigia; al passaggio una linea arancio la ripassa da sinistra a destra. La più sobria, vicina a come sono oggi i link."],
+      ["02", "Quota", "Come una linea di quota del disegno, con le stanghette ai due capi che si allargano al passaggio. Il link si colora di arancio."],
+      ["03", "Righello", "Tacche come i righelli sopra e sotto il disegno della casa; al passaggio scorrono e diventano arancio."],
+      ["04", "Pixel", "Puntini quadrati; al passaggio si accendono a pixel da sinistra a destra, come le voci del menu."],
+      ["05", "Evidenziatore", "Una barra arancio bassa sotto il testo che al passaggio sale e riempie la parola, con il testo nero sopra."],
+      ["06", "Angolo retto", "La linea gira a 90° all'inizio della parola e si disegna in arancio, come la scia del cursore fatta di angoli."],
+      ["07", "Sfila e rientra", "La linea esce a destra e rientra da sinistra, come una riga ripassata a matita. Resta del colore del testo."],
+    ];
+    const main = document.getElementById("main");
+    main.innerHTML = P.map(([n, h, d]) => {
+      const c = "u" + +n;
+      const sample = (dark) => `<div class="s-case${dark ? " s-dark" : ""}">
+          <span class="s-tag">${dark ? "Fondo scuro" : "Fondo chiaro"}</span>
+          <p>Francesco lavora da <a class="${c}" href="#">weberbrunner architekten</a> a Zurigo dal 2023, dopo il master al <a class="${c}" href="#">Politecnico di Milano</a>.</p>
+          <a class="${c} s-big" href="#">francescoturrini@gmail.com</a>
+          <span><a class="${c} s-mono" href="#">Privacy policy</a></span>
+        </div>`;
+      return `<section class="s-row"><div class="s-name"><span class="s-num">N°${n}</span><h2>${h}</h2><p>${d}</p></div>${sample(false)}${sample(true)}</section>`;
+    }).join("");
+
+    // 04 Pixel: quadratini da 2px che si accendono da sinistra a destra (con un po' di casualità), come il menu
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.querySelectorAll(".u4").forEach((a) => {
+        a.classList.add("js-px");
+        const cv = document.createElement("canvas"); cv.className = "px-u"; a.appendChild(cv);
+        const ctx = cv.getContext("2d");
+        let raf = 0, k = 0, target = 0, order = [], N = 0;
+        const size = () => { const w = a.getBoundingClientRect().width, dpr = devicePixelRatio || 1; cv.width = Math.round(w * dpr); cv.height = Math.round(2 * dpr); cv.style.width = w + "px"; N = Math.floor(w / 5); const key = Array.from({ length: N }, (_, i) => i / N + Math.random() * .15); order = Array.from({ length: N }, (_, i) => i).sort((x, y) => key[x] - key[y]); };
+        const draw = () => {
+          const dpr = devicePixelRatio || 1, cs = getComputedStyle(a), acc = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+          ctx.clearRect(0, 0, cv.width, cv.height);
+          const lit = Math.round(k * N), on = new Set(order.slice(0, lit));
+          for (let i = 0; i < N; i++) { ctx.fillStyle = on.has(i) ? acc : cs.color; ctx.globalAlpha = on.has(i) ? 1 : .55; ctx.fillRect(Math.round(i * 5 * dpr), 0, Math.round(2 * dpr), Math.round(2 * dpr)); }
+        };
+        const step = () => { k += (target - k) * .18; if (Math.abs(target - k) < .01) k = target; draw(); if (k !== target) raf = requestAnimationFrame(step); };
+        const go = (t) => { target = t; cancelAnimationFrame(raf); raf = requestAnimationFrame(step); };
+        size(); draw();
+        addEventListener("resize", () => { size(); draw(); });
+        a.addEventListener("pointerenter", () => go(1)); a.addEventListener("pointerleave", () => go(0));
+        a.addEventListener("focus", () => go(1)); a.addEventListener("blur", () => go(0));
+      });
+    }
+    document.querySelectorAll('main a[href="#"]').forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+  </script>
+</body>
+</html>
