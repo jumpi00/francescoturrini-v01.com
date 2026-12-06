@@ -1575,7 +1575,7 @@ html { scroll-padding-top: calc(var(--head-h) + 16px); }
 
 /* ---------- Sottolineatura "Quota": linea con tacche; all'hover si colora e si allunga (onda sulle lettere invariata) ---------- */
 .statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip {
-  --q: var(--line); border-bottom: 0; position: relative; padding-bottom: 6px; background: none; }
+  --q: var(--line); border-bottom: 0; position: relative; padding-bottom: 2px; background: none; }
 .p-data__list dd a { --q: currentColor; }
 :is(.statement__where a, .p-data__list dd a, .hero__facts dd a, .contact__cell p a, .legal__nav a, .legal__body a, .works__skip)::before {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; pointer-events: none; background-color: var(--q);
